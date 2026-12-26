@@ -68,7 +68,7 @@ export function ProjectsPanel() {
               <span className="project-photo-icon">⚽</span>
             </div>
             <h3>
-              {p.name} <span style={{ color: '#8fcf9e', fontSize: '0.75rem' }}>· {p.status}</span>
+              {p.name} <span className="project-status">· {p.status}</span>
             </h3>
             <p>{p.desc}</p>
             {p.link && (

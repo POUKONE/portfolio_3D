@@ -71,10 +71,19 @@ export function Pitch() {
         <planeGeometry args={[WIDTH, LENGTH]} />
         <meshStandardMaterial map={texture} roughness={0.95} />
       </mesh>
+      {/* the whole ground sits on a thick cream slab, like an architect's model */}
+      <mesh position={[0, -0.85, 0]}>
+        <boxGeometry args={[WIDTH + 26, 1.6, LENGTH + 26]} />
+        <meshStandardMaterial color="#faf6ea" roughness={1} />
+      </mesh>
+      <mesh position={[0, -2.25, 0]}>
+        <boxGeometry args={[WIDTH + 26, 1.2, LENGTH + 26]} />
+        <meshStandardMaterial color="#ece5d0" roughness={1} />
+      </mesh>
       {/* surrounding grass apron */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
-        <planeGeometry args={[WIDTH + 16, LENGTH + 16]} />
-        <meshStandardMaterial color="#237a34" roughness={1} />
+        <planeGeometry args={[WIDTH + 6, LENGTH + 6]} />
+        <meshStandardMaterial color="#2a8a45" roughness={1} />
       </mesh>
     </group>
   )

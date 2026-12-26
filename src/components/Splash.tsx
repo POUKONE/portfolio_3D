@@ -1,67 +1,75 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import './Splash.css'
-import { HeroScene } from './splash/HeroScene'
+import { Diorama } from './splash/Diorama'
+import type { PanelKey } from '../App'
 
-const ROLES = ['Data & IA', 'Machine Learning', 'Data Engineering', 'Développement full-stack']
+const COLUMNS: { panel: PanelKey; title: string; text: string }[] = [
+  { panel: 'projects', title: 'Projets', text: '8 réalisations → machine learning et full-stack' },
+  { panel: 'experience', title: 'Expérience', text: '4 stages → data et développement' },
+  { panel: 'competences', title: 'Compétences', text: 'Python, SQL → IA et cybersécurité' },
+]
 
-function useRotatingRole() {
-  const [index, setIndex] = useState(0)
-  useEffect(() => {
-    const id = setInterval(() => setIndex((i) => (i + 1) % ROLES.length), 2400)
-    return () => clearInterval(id)
-  }, [])
-  return ROLES[index]
-}
-
-// Each letter drops in with a squash-and-stretch bounce, then hops in a wave.
+// Each letter drops in with a squash-and-stretch bounce.
 function Word({ text, offset }: { text: string; offset: number }) {
   return (
     <span className="word" aria-hidden="true">
       {[...text].map((letter, i) => (
         <span className="letter" key={i} style={{ '--i': offset + i } as CSSProperties}>
-          <span>{letter}</span>
+          {letter}
         </span>
       ))}
     </span>
   )
 }
 
-export function Splash({ onEnter }: { onEnter: (muted: boolean) => void }) {
+export function Splash({ onEnter }: { onEnter: (muted: boolean, panel: PanelKey) => void }) {
   const [muted, setMuted] = useState(true)
-  const role = useRotatingRole()
+
+  function enter(panel: PanelKey) {
+    document.body.style.cursor = ''
+    onEnter(muted, panel)
+  }
 
   return (
     <div className="splash">
-      <HeroScene />
+      <header className="splash-top">
+        <span className="splash-mark">IbraPkn FC</span>
+        <button className="splash-link" onClick={() => enter(null)}>
+          Entrer sur le terrain
+        </button>
+      </header>
 
-      <div className="splash-content">
-        <header>
-          <p className="splash-badge">Soirée de match · Portfolio</p>
+      <main className="splash-main">
+        <div className="splash-copy">
           <h1 aria-label="Ibrahima Poukone">
             <Word text="Ibrahima" offset={0} />
-            <Word text="Poukone" offset={8} />
+            <Word text="Poukone." offset={8} />
           </h1>
-          <p className="splash-role">
-            <span key={role}>{role}</span>
+          <p className="splash-lead">
+            Des données au terrain : 3 ans d'expérience en data et développement backend, et des projets que vous pouvez
+            tester en ligne.
           </p>
-        </header>
-        <footer>
-          <button
-            className="kickoff-btn"
-            onClick={() => {
-              document.body.style.cursor = ''
-              onEnter(muted)
-            }}
-          >
-            Coup d'envoi ▸
+          <div className="splash-actions">
+            <button className="kickoff-btn" onClick={() => enter(null)}>
+              Coup d'envoi
+            </button>
+            <label className="mute-row">
+              <input type="checkbox" checked={muted} onChange={(e) => setMuted(e.target.checked)} />
+              Couper le son
+            </label>
+          </div>
+        </div>
+        <Diorama onPick={enter} />
+      </main>
+
+      <nav className="splash-columns">
+        {COLUMNS.map((column) => (
+          <button key={column.title} onClick={() => enter(column.panel)}>
+            <strong>{column.title}</strong>
+            <span>{column.text}</span>
           </button>
-          <label className="mute-row">
-            <input type="checkbox" checked={muted} onChange={(e) => setMuted(e.target.checked)} />
-            Couper le son
-          </label>
-          <p className="splash-hint">Touchez le ballon pour tirer</p>
-        </footer>
-      </div>
+        ))}
+      </nav>
     </div>
   )
 }

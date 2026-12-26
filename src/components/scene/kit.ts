@@ -1,6 +1,6 @@
 export const TEAM_KIT = {
-  jerseyColor: '#0b3d91',
+  jerseyColor: '#2349ff',
   shortsColor: '#ffffff',
-  sockColor: '#0b3d91',
-  shoeColor: '#c81e1e',
+  sockColor: '#2349ff',
+  shoeColor: '#c4270c',
 }

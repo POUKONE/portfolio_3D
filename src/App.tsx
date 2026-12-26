@@ -32,7 +32,7 @@ export type PanelKey =
 function App() {
   const [entered, setEntered] = useState(false)
   const [muted, setMuted] = useState(true)
-  const [isNight, setIsNight] = useState(true)
+  const [isNight, setIsNight] = useState(false)
   const [activePanel, setActivePanel] = useState<PanelKey>(null)
   const [fireworksKey, setFireworksKey] = useState(0)
   const [showFireworks, setShowFireworks] = useState(false)
@@ -116,8 +116,9 @@ function App() {
   if (!entered) {
     return (
       <Splash
-        onEnter={(startMuted) => {
+        onEnter={(startMuted, panel) => {
           setMuted(startMuted)
+          setActivePanel(panel)
           setEntered(true)
           if (!startMuted) playKickoffSound()
         }}

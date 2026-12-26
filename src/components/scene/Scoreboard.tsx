@@ -18,22 +18,19 @@ export function Scoreboard({
   const draw = useCallback(
     (ctx: CanvasRenderingContext2D) => {
       const { width: w, height: h } = ctx.canvas
-      const gradient = ctx.createLinearGradient(0, 0, 0, h)
-      gradient.addColorStop(0, '#0d2a52')
-      gradient.addColorStop(1, '#06101f')
-      ctx.fillStyle = gradient
+      ctx.fillStyle = '#faf6ea'
       ctx.fillRect(0, 0, w, h)
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.fillStyle = '#8fcf9e'
-      ctx.font = `700 58px ${SCENE_FONT}`
-      ctx.fillText('IBRAPKN FC', w / 2, 70)
-      ctx.fillStyle = '#ffd166'
-      ctx.font = `800 170px ${SCENE_FONT}`
-      ctx.fillText(title.toUpperCase(), w / 2, h * 0.53, w - 60)
-      ctx.fillStyle = '#ffffff'
-      ctx.font = `600 46px ${SCENE_FONT}`
-      ctx.fillText('IBRAHIMA POUKONE  ·  DATA & IA', w / 2, h - 58)
+      ctx.fillStyle = '#2349ff'
+      ctx.font = `900 56px ${SCENE_FONT}`
+      ctx.fillText('IbraPkn FC', w / 2, 70)
+      ctx.fillStyle = '#0b0d12'
+      ctx.font = `900 150px ${SCENE_FONT}`
+      ctx.fillText(title, w / 2, h * 0.53, w - 60)
+      ctx.fillStyle = '#c4270c'
+      ctx.font = `italic 600 46px ${SCENE_FONT}`
+      ctx.fillText('Ibrahima Poukone — Data & IA', w / 2, h - 58)
     },
     [title],
   )
@@ -45,12 +42,12 @@ export function Scoreboard({
       {[-4.5, 4.5].map((x) => (
         <mesh key={x} castShadow position={[x, -HEIGHT / 2 - legLength / 2, 0]}>
           <cylinderGeometry args={[0.22, 0.22, legLength, 10]} />
-          <meshStandardMaterial color="#2a2e36" />
+          <meshStandardMaterial color="#faf6ea" />
         </mesh>
       ))}
       <mesh castShadow>
         <boxGeometry args={[WIDTH + 0.5, HEIGHT + 0.5, 0.4]} />
-        <meshStandardMaterial color="#111417" />
+        <meshStandardMaterial color="#0d1440" />
       </mesh>
       {/* unlit and unfogged, so it glows like a real screen day or night */}
       <mesh position={[0, 0, 0.22]}>

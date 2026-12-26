@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 
-export const SCENE_FONT = '"Barlow Condensed", "Arial Narrow", sans-serif'
+export const SCENE_FONT = 'Fraunces, Georgia, serif'
 
 /** Canvas-drawn texture, redrawn once the web font has loaded. `draw` must be stable (useCallback or module level). */
 export function useCanvasTexture(width: number, height: number, draw: (ctx: CanvasRenderingContext2D) => void) {
@@ -22,7 +22,7 @@ export function useCanvasTexture(width: number, height: number, draw: (ctx: Canv
       texture.needsUpdate = true
     }
     paint()
-    document.fonts.load(`800 64px ${SCENE_FONT}`).then(paint, () => {})
+    document.fonts.load(`900 64px ${SCENE_FONT}`).then(paint, () => {})
   }, [texture, draw])
 
   return texture

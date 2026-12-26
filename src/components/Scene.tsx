@@ -107,7 +107,7 @@ export function Scene({
 
   return (
     // starts high above the stadium, then CameraRig flies down to the overview
-    <Canvas shadows camera={{ position: [28, 38, 52], fov: portrait ? 71 : 50 }}>
+    <Canvas flat shadows camera={{ position: [28, 38, 52], fov: portrait ? 71 : 50 }}>
       <Suspense fallback={null}>
         <Lighting isNight={isNight} />
         <Pitch />
@@ -175,13 +175,16 @@ export function Scene({
           const rad = (deg * Math.PI) / 180
           const x = TROPHY_RING_RADIUS * Math.sin(rad)
           const z = TROPHY_RING_RADIUS * Math.cos(rad)
-          return <TrophyCase key={deg} position={[x, 0, z]} rotationY={rad + Math.PI} />
+          return (
+            <group key={deg} position={[x, 0, z]}>
+              <TrophyCase position={[0, 0, 0]} rotationY={rad + Math.PI} />
+              <mesh position={[0, -0.5, 0]}>
+                <boxGeometry args={[5, 1, 5]} />
+                <meshStandardMaterial color="#faf6ea" roughness={1} />
+              </mesh>
+            </group>
+          )
         })}
-
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} receiveShadow>
-          <circleGeometry args={[TROPHY_RING_RADIUS + 10, 48]} />
-          <meshStandardMaterial color="#1b3a22" roughness={1} />
-        </mesh>
 
         {activePanel && anchor && isThemedShowcaseKey(activePanel) && (
           <SectionShowcase theme={activePanel} position={[anchor[0] + (portrait ? 0 : 2), anchor[1] + (portrait ? 3.4 : 2), anchor[2] - 1.8]} />

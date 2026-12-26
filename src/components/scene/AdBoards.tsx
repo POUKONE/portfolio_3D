@@ -10,12 +10,12 @@ function draw(ctx: CanvasRenderingContext2D) {
   const { width: w, height: h } = ctx.canvas
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.font = `800 40px ${SCENE_FONT}`
+  ctx.font = `900 34px ${SCENE_FONT}`
   MESSAGES.forEach((message, i) => {
     const slot = w / MESSAGES.length
-    ctx.fillStyle = i % 2 === 0 ? '#0b3d91' : '#ffd166'
+    ctx.fillStyle = i % 2 === 0 ? '#2349ff' : '#faf6ea'
     ctx.fillRect(i * slot, 0, slot, h)
-    ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#10240f'
+    ctx.fillStyle = i % 2 === 0 ? '#faf6ea' : '#0b0d12'
     ctx.fillText(message, i * slot + slot / 2, h / 2 + 2, slot - 24)
   })
 }

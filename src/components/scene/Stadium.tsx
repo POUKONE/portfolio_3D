@@ -3,8 +3,8 @@ import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { PITCH_LENGTH, PITCH_WIDTH } from './Pitch'
 
-// jerseys, coats and scarves: mostly muted, a few bright ones
-const CROWD_COLORS = ['#b8333f', '#d9dcd6', '#3c6485', '#d99a12', '#2d7a3e', '#23262e', '#4a4e69', '#0b3d91', '#6b4f3a']
+// the AXEM palette
+const CROWD_COLORS = ['#2349ff', '#2349ff', '#0d1440', '#c4270c', '#faf6ea', '#f2b83b', '#c9a36a']
 const SKIN_COLORS = ['#8d5a3b', '#c68863', '#e0ac82', '#5c3a27', '#f0c8a0']
 const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)]
 
@@ -83,7 +83,7 @@ function StandBlock({
       {Array.from({ length: ROWS }, (_, r) => (
         <mesh key={r} position={[0, (r * 0.55) / 2 + 0.1, -r * 0.8]} receiveShadow>
           <boxGeometry args={[length, r * 0.55 + 0.2, 0.8]} />
-          <meshStandardMaterial color={r % 2 ? '#454b57' : '#3a3f4b'} />
+          <meshStandardMaterial color={r % 2 ? '#faf6ea' : '#ece5d0'} />
         </mesh>
       ))}
       <instancedMesh ref={bodies} args={[undefined, undefined, seats.length]} frustumCulled={false}>
@@ -107,11 +107,11 @@ function Floodlight({ position, isNight }: { position: [number, number, number];
     <group position={position}>
       <mesh castShadow position={[0, 5, 0]}>
         <cylinderGeometry args={[0.12, 0.16, 10, 8]} />
-        <meshStandardMaterial color="#555b66" />
+        <meshStandardMaterial color="#faf6ea" />
       </mesh>
       <mesh position={[0, 10, 0]} castShadow>
         <boxGeometry args={[2.2, 1.2, 0.3]} />
-        <meshStandardMaterial color="#20242c" />
+        <meshStandardMaterial color="#0d1440" />
       </mesh>
       <mesh position={[0, 10, 0.2]}>
         <planeGeometry args={[2, 1]} />
@@ -128,7 +128,7 @@ function Floodlight({ position, isNight }: { position: [number, number, number];
           target-position={[0, 1, 0]}
           angle={0.5}
           penumbra={0.6}
-          intensity={260}
+          intensity={90}
           distance={70}
           decay={1.2}
           color="#fff7d6"
