@@ -3,7 +3,10 @@ import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { PITCH_LENGTH, PITCH_WIDTH } from './Pitch'
 
-const CROWD_COLORS = ['#e63946', '#f1faee', '#457b9d', '#ffb703', '#2f9e44']
+// jerseys, coats and scarves: mostly muted, a few bright ones
+const CROWD_COLORS = ['#b8333f', '#d9dcd6', '#3c6485', '#d99a12', '#2d7a3e', '#23262e', '#4a4e69', '#0b3d91', '#6b4f3a']
+const SKIN_COLORS = ['#8d5a3b', '#c68863', '#e0ac82', '#5c3a27', '#f0c8a0']
+const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)]
 
 const ROWS = 8
 const SPACING = 0.8
@@ -28,10 +31,12 @@ function StandBlock({
     return Array.from({ length: ROWS * cols }, (_, i) => {
       const r = Math.floor(i / cols)
       return {
-        x: (i % cols) * SPACING - ((cols - 1) * SPACING) / 2,
+        x: (i % cols) * SPACING - ((cols - 1) * SPACING) / 2 + (Math.random() - 0.5) * 0.22,
+        size: 0.85 + Math.random() * 0.3,
         y: r * 0.55 + 0.55,
         z: -r * 0.8,
-        color: CROWD_COLORS[Math.floor(Math.random() * CROWD_COLORS.length)],
+        color: pick(CROWD_COLORS),
+        skin: pick(SKIN_COLORS),
       }
     })
   }, [length])
@@ -40,8 +45,9 @@ function StandBlock({
     const m = new THREE.Matrix4()
     seats.forEach((seat, i) => {
       const lift = Math.pow(Math.max(0, Math.sin(time * 1.6 - seat.x * 0.16 - position[0] * 0.1)), 14) * 0.45
-      bodies.current!.setMatrixAt(i, m.makeTranslation(seat.x, seat.y + lift, seat.z))
-      heads.current!.setMatrixAt(i, m.makeTranslation(seat.x, seat.y + lift + 0.44, seat.z))
+      const y = seat.y + lift
+      bodies.current!.setMatrixAt(i, m.makeScale(seat.size, seat.size, seat.size).setPosition(seat.x, y, seat.z))
+      heads.current!.setMatrixAt(i, m.makeScale(seat.size, seat.size, seat.size).setPosition(seat.x, y + 0.44 * seat.size, seat.z))
     })
     bodies.current!.instanceMatrix.needsUpdate = true
     heads.current!.instanceMatrix.needsUpdate = true
@@ -49,8 +55,12 @@ function StandBlock({
 
   useLayoutEffect(() => {
     const color = new THREE.Color()
-    seats.forEach((seat, i) => bodies.current!.setColorAt(i, color.set(seat.color)))
+    seats.forEach((seat, i) => {
+      bodies.current!.setColorAt(i, color.set(seat.color))
+      heads.current!.setColorAt(i, color.set(seat.skin))
+    })
     bodies.current!.instanceColor!.needsUpdate = true
+    heads.current!.instanceColor!.needsUpdate = true
     place(0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seats])
@@ -82,7 +92,7 @@ function StandBlock({
       </instancedMesh>
       <instancedMesh ref={heads} args={[undefined, undefined, seats.length]} frustumCulled={false}>
         <sphereGeometry args={[0.14, 8, 8]} />
-        <meshStandardMaterial color="#8d5a3b" roughness={0.8} />
+        <meshStandardMaterial roughness={0.8} />
       </instancedMesh>
       <instancedMesh ref={flashes} args={[undefined, undefined, 5]} frustumCulled={false}>
         <sphereGeometry args={[0.16, 6, 6]} />

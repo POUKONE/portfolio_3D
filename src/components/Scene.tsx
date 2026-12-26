@@ -8,6 +8,7 @@ import { Football, BALL_RADIUS, DEFAULT_ROLL_SPEED } from './scene/Football'
 import { Stadium, STADIUM_HALF_LENGTH, STADIUM_HALF_WIDTH } from './scene/Stadium'
 import { Scoreboard } from './scene/Scoreboard'
 import { AdBoards } from './scene/AdBoards'
+import { TEAM_KIT } from './scene/kit'
 import { Lighting } from './scene/Lighting'
 import { Figure } from './scene/Figure'
 import { TrophyCase } from './scene/TrophyCase'
@@ -17,13 +18,6 @@ import type { PanelKey } from '../App'
 
 const TROPHY_RING_RADIUS = STADIUM_HALF_WIDTH + 24
 const TROPHY_ANGLES_DEG = [20, 70, 110, 160, 200, 250, 290, 340]
-
-const TEAM_KIT = {
-  jerseyColor: '#0b3d91',
-  shortsColor: '#ffffff',
-  sockColor: '#0b3d91',
-  shoeColor: '#c81e1e',
-}
 
 // 3-1-2 formation, entirely inside the lower half of the pitch (z > 0, closest to the default camera).
 // Each player IS a section of the portfolio: back three -> Formation/Experience/Compétences,
