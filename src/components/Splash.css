@@ -159,7 +159,7 @@
   letter-spacing: -0.02em;
 }
 
-.splash-columns span {
+.splash-columns button > span {
   font-size: 0.9rem;
 }
 
@@ -188,7 +188,7 @@
     padding: 12px 8px 14px;
   }
 
-  .splash-columns span {
+  .splash-columns button > span {
     display: none;
   }
 }

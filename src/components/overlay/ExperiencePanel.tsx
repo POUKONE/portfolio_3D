@@ -1,3 +1,4 @@
+import { Title } from '../Title'
 const EXPERIENCE = [
   {
     club: 'Marché BTP',
@@ -33,7 +34,7 @@ export function ExperiencePanel() {
   return (
     <div>
       <span className="tag">Historique des Matchs</span>
-      <h2>Expérience</h2>
+      <Title>Expérience</Title>
       <p style={{ marginBottom: 18 }}>Mon parcours professionnel, saison après saison.</p>
       {EXPERIENCE.map((c) => (
         <div className="timeline-item" key={c.club}>

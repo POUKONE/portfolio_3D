@@ -5,9 +5,8 @@ import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { GlowRing } from './GlowRing'
 import { SCENE_FONT, useCanvasTexture } from './useCanvasTexture'
-
-const SKIN = '#8d5a3b'
-const HAIR = '#17100c'
+import { Head } from './Head'
+import { DEFAULT_LOOK, type Look } from './kit'
 
 // One body shape for everyone, so the whole team looks alike. Heights are evenly
 // spaced so the jersey texture maps linearly from hem (v=0) to collar (v=1).
@@ -52,6 +51,7 @@ export function Figure({
   hoverLabel,
   showLabel,
   gait,
+  look = DEFAULT_LOOK,
 }: {
   position: [number, number, number]
   rotationY?: number
@@ -72,6 +72,7 @@ export function Figure({
   hoverLabel?: string
   showLabel?: boolean
   gait?: React.RefObject<Gait>
+  look?: Look
 }) {
   const drawJersey = useCallback(
     (ctx: CanvasRenderingContext2D) => {
@@ -143,7 +144,8 @@ export function Figure({
     if (hopRef.current) hopRef.current.position.y = Math.abs(Math.sin(cycle)) * 0.07 * run
   })
 
-  const sleeve = trousers ? jerseyColor : SKIN
+  const { skin, height, build } = look
+  const sleeve = trousers || look.longSleeves ? jerseyColor : skin
 
   return (
     <group
@@ -191,21 +193,21 @@ export function Figure({
       )}
 
       <group ref={hopRef}>
-      <group scale={scale * (hovered ? 1.06 : 1)}>
+      <group scale={[build, height, build].map((v) => v * scale * (hovered ? 1.06 : 1)) as [number, number, number]}>
         {[-0.095, 0.095].map((x, i) => (
           <group key={x} ref={(node) => void (hips.current[i] = node)} position={[x, 0.95, 0]}>
             <group position={[0, -0.95, 0]}>
-              <Limb from={0.9} to={0.51} top={0.085} bottom={0.062} color={trousers ? shortsColor : SKIN} />
+              <Limb from={0.9} to={0.51} top={0.085} bottom={0.062} color={trousers ? shortsColor : skin} />
               <Limb from={0.97} to={trousers ? 0.45 : 0.66} top={0.1} bottom={trousers ? 0.072 : 0.096} color={shortsColor} />
               <group ref={(node) => void (knees.current[i] = node)} position={[0, 0.51, 0]}>
                 <group position={[0, -0.51, 0]}>
                   <mesh castShadow position={[0, 0.055, 0.05]} scale={[1, 0.75, 1.7]}>
                     <sphereGeometry args={[0.07, 14, 14]} />
-                    <meshStandardMaterial color={shoeColor} roughness={0.3} />
+                    <meshStandardMaterial color={look.shoeColor ?? shoeColor} roughness={0.3} />
                   </mesh>
                   <Limb from={0.49} to={0.07} top={0.066} bottom={0.045} color={sockColor} />
                   <Limb from={0.49} to={0.45} top={0.069} bottom={0.069} color="#ffffff" />
-                  <Ball at={[0, 0.51, 0]} r={0.062} color={trousers ? shortsColor : SKIN} />
+                  <Ball at={[0, 0.51, 0]} r={0.062} color={trousers ? shortsColor : skin} />
                 </group>
               </group>
             </group>
@@ -231,38 +233,14 @@ export function Figure({
               <Limb from={-0.17} to={-0.31} top={0.045} bottom={0.04} color={sleeve} />
               <group ref={(node) => void (elbows.current[side < 0 ? 0 : 1] = node)} position={[0, -0.31, 0]}>
                 <Limb from={0} to={-0.23} top={0.042} bottom={0.028} color={sleeve} />
-                <Ball at={[0, -0.26, 0]} r={0.043} color={SKIN} />
+                <Ball at={[0, -0.26, 0]} r={0.043} color={skin} />
               </group>
             </group>
           ))}
 
-          <Limb from={1.56} to={1.48} top={0.052} bottom={0.06} color={SKIN} />
+          <Limb from={1.56} to={1.48} top={0.052} bottom={0.06} color={skin} />
           <group ref={headRef} position={[0, 1.65, 0]}>
-            <mesh castShadow scale={[0.93, 1.12, 0.98]}>
-              <sphereGeometry args={[0.12, 24, 24]} />
-              <meshStandardMaterial color={SKIN} roughness={0.6} />
-            </mesh>
-            <mesh position={[0, 0.012, -0.008]} rotation={[-0.35, 0, 0]} scale={[0.97, 1.14, 1.02]}>
-              <sphereGeometry args={[0.123, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.42]} />
-              <meshStandardMaterial color={HAIR} roughness={1} />
-            </mesh>
-            {[-1, 1].map((s) => (
-              <group key={s}>
-                <Ball at={[s * 0.113, 0, 0]} r={0.026} color={SKIN} />
-                <Ball at={[s * 0.04, 0.012, 0.11]} r={0.012} color="#1b120c" />
-              </group>
-            ))}
-            <Ball at={[0, -0.022, 0.117]} r={0.018} color={SKIN} />
-            <mesh position={[0, -0.062, 0.106]}>
-              <boxGeometry args={[0.045, 0.01, 0.01]} />
-              <meshStandardMaterial color="#5a2e24" />
-            </mesh>
-            {sunglasses && (
-              <mesh position={[0, 0.015, 0.12]}>
-                <boxGeometry args={[0.18, 0.042, 0.03]} />
-                <meshStandardMaterial color="#0a0a0a" roughness={0.2} metalness={0.4} />
-              </mesh>
-            )}
+            <Head look={look} sunglasses={sunglasses} />
           </group>
           {whistleColor && <Ball at={[0.02, 1.33, 0.14]} r={0.035} color={whistleColor} />}
         </group>

@@ -1,3 +1,4 @@
+import { Title } from '../Title'
 const CONTACT_LINKS: { label: string; value: string; href?: string }[] = [
   { label: 'Email', value: 'ibrahimapoukone@gmail.com', href: 'mailto:ibrahimapoukone@gmail.com' },
   { label: 'Téléphone', value: '+33 7 59 86 87 22', href: 'tel:+33759868722' },
@@ -10,7 +11,7 @@ export function ContactPanel() {
   return (
     <div>
       <span className="tag">But !</span>
-      <h2>Contacte-moi</h2>
+      <Title>Contacte-moi</Title>
       <p style={{ marginBottom: 18 }}>N'hésite pas à me contacter pour une alternance ou un projet.</p>
       {CONTACT_LINKS.map((link) => (
         <div className="stat-row" key={link.label}>

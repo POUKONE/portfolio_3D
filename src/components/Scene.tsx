@@ -8,7 +8,7 @@ import { Football, BALL_RADIUS, DEFAULT_ROLL_SPEED } from './scene/Football'
 import { Stadium, STADIUM_HALF_LENGTH, STADIUM_HALF_WIDTH } from './scene/Stadium'
 import { Scoreboard } from './scene/Scoreboard'
 import { AdBoards } from './scene/AdBoards'
-import { TEAM_KIT } from './scene/kit'
+import { COACH_LOOK, LOOKS, REFEREE_LOOK, TEAM_KIT } from './scene/kit'
 import { Lighting } from './scene/Lighting'
 import { Figure } from './scene/Figure'
 import { TrophyCase } from './scene/TrophyCase'
@@ -140,6 +140,7 @@ export function Scene({
             name={p.label}
             active={activePanel === p.panel}
             number={p.number}
+            look={LOOKS[p.number]}
             onClick={() => onOpenPanel(p.panel)}
             hoverLabel={p.label}
             showLabel={!activePanel}
@@ -149,6 +150,7 @@ export function Scene({
 
         <Figure
           position={REFEREE_POSITION}
+          look={REFEREE_LOOK}
           active={activePanel === 'help'}
           jerseyColor="#111111"
           shortsColor="#111111"
@@ -162,6 +164,7 @@ export function Scene({
         {/* Coach, inside the stadium on the touchline (not on the pitch), black tuxedo + sunglasses */}
         <Figure
           position={COACH_POSITION}
+          look={COACH_LOOK}
           rotationY={Math.PI / 2}
           trousers
           jerseyColor="#111111"

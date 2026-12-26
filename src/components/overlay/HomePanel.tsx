@@ -1,8 +1,9 @@
+import { Title } from '../Title'
 export function HomePanel() {
   return (
     <div>
       <span className="tag">Alternance 2026</span>
-      <h2>Ibrahima Poukone</h2>
+      <Title>Ibrahima Poukone</Title>
       <p style={{ marginBottom: 18 }}>
         Étudiant en Bac+4 Data & IA, fort de 3 ans d'expérience en data et développement
         backend, et de plusieurs projets menés de bout en bout : machine learning appliqué,

@@ -1,3 +1,4 @@
+import { Title } from '../Title'
 const PROJECTS: { number: string; name: string; status: string; desc: string; link?: string }[] = [
   {
     number: '01',
@@ -58,7 +59,7 @@ export function ProjectsPanel() {
   return (
     <div>
       <span className="tag">Best-of</span>
-      <h2>Projets</h2>
+      <Title>Projets</Title>
       <p style={{ marginBottom: 18 }}>Mes meilleures actions, du machine learning au full-stack.</p>
       <div className="card-grid">
         {PROJECTS.map((p) => (

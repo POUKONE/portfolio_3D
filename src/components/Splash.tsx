@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import './Splash.css'
 import { Diorama } from './splash/Diorama'
+import { Letters } from './Title'
 import type { PanelKey } from '../App'
 
 const COLUMNS: { panel: PanelKey; title: string; text: string }[] = [
@@ -15,7 +16,9 @@ function Word({ text, offset }: { text: string; offset: number }) {
     <span className="word" aria-hidden="true">
       {[...text].map((letter, i) => (
         <span className="letter" key={i} style={{ '--i': offset + i } as CSSProperties}>
-          {letter}
+          <span className="jump" style={{ '--j': offset + i } as CSSProperties}>
+            {letter}
+          </span>
         </span>
       ))}
     </span>
@@ -33,7 +36,9 @@ export function Splash({ onEnter }: { onEnter: (muted: boolean, panel: PanelKey)
   return (
     <div className="splash">
       <header className="splash-top">
-        <span className="splash-mark">IbraPkn FC</span>
+        <span className="splash-mark jumpy" aria-label="IbraPkn FC">
+          <Letters text="IbraPkn FC" />
+        </span>
         <button className="splash-link" onClick={() => enter(null)}>
           Entrer sur le terrain
         </button>
@@ -41,7 +46,7 @@ export function Splash({ onEnter }: { onEnter: (muted: boolean, panel: PanelKey)
 
       <main className="splash-main">
         <div className="splash-copy">
-          <h1 aria-label="Ibrahima Poukone">
+          <h1 className="jumpy" aria-label="Ibrahima Poukone">
             <Word text="Ibrahima" offset={0} />
             <Word text="Poukone." offset={8} />
           </h1>
@@ -64,8 +69,10 @@ export function Splash({ onEnter }: { onEnter: (muted: boolean, panel: PanelKey)
 
       <nav className="splash-columns">
         {COLUMNS.map((column) => (
-          <button key={column.title} onClick={() => enter(column.panel)}>
-            <strong>{column.title}</strong>
+          <button key={column.title} className="jumpy" aria-label={column.title} onClick={() => enter(column.panel)}>
+            <strong>
+              <Letters text={column.title} />
+            </strong>
             <span>{column.text}</span>
           </button>
         ))}

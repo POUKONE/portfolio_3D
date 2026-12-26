@@ -1,3 +1,4 @@
+import { Title } from '../Title'
 const INTERESTS = [
   {
     number: '01',
@@ -23,7 +24,7 @@ export function InterestsPanel() {
   return (
     <div>
       <span className="tag">En Dehors du Terrain</span>
-      <h2>Intérêts &amp; Loisirs</h2>
+      <Title>Intérêts &amp; Loisirs</Title>
       <p style={{ marginBottom: 18 }}>Ma feuille de match, en dehors du terrain.</p>
       <div className="teamsheet">
         {INTERESTS.map((i) => (

@@ -1,8 +1,9 @@
+import { Title } from '../Title'
 export function HelpPanel() {
   return (
     <div>
       <span className="tag">Officiel de Match</span>
-      <h2>Comment Naviguer</h2>
+      <Title>Comment Naviguer</Title>
       <p style={{ marginBottom: 18 }}>Quelques conseils de l'arbitre avant le coup d'envoi.</p>
       <div className="stat-row">
         <span>Menu du bas</span>

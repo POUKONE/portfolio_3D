@@ -1,3 +1,4 @@
+import { Title } from '../Title'
 const FORMATION = [
   {
     school: 'ECAM EPMI, Cergy-Pontoise, France',
@@ -77,7 +78,7 @@ export function FormationPanel() {
   return (
     <div>
       <span className="tag">Centre de Formation</span>
-      <h2>Formation</h2>
+      <Title>Formation</Title>
       <p style={{ marginBottom: 18 }}>Mon parcours académique, du Cameroun à la France.</p>
       {FORMATION.map((f) => (
         <div className="timeline-item" key={f.school}>

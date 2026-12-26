@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { Figure, type Gait } from '../scene/Figure'
-import { TEAM_KIT } from '../scene/kit'
+import { LOOKS, TEAM_KIT } from '../scene/kit'
 import { createBallTexture } from './ballTexture'
 import type { PanelKey } from '../../App'
 
@@ -119,7 +119,7 @@ function Match() {
   return (
     <>
       <group ref={runner}>
-        <Figure position={[0, 0, 0]} scale={0.95} number={10} name="Poukone" gait={gait} {...TEAM_KIT} />
+        <Figure position={[0, 0, 0]} scale={0.95} number={10} look={LOOKS[10]} name="Poukone" gait={gait} {...TEAM_KIT} />
       </group>
       <group
         ref={ball}

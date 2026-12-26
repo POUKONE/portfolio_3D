@@ -1,3 +1,4 @@
+import { Title } from '../Title'
 const LANGUAGES = [
   { name: 'Français', level: 'Langue maternelle' },
   { name: 'Anglais', level: 'Pratiqué' },
@@ -8,7 +9,7 @@ export function LanguagesPanel() {
   return (
     <div>
       <span className="tag">Feuille de Match</span>
-      <h2>Langues</h2>
+      <Title>Langues</Title>
       <p style={{ marginBottom: 18 }}>Les langues que je parle.</p>
       {LANGUAGES.map((l) => (
         <div className="stat-row" key={l.name}>

@@ -1,3 +1,4 @@
+import { Title } from '../Title'
 import { faviconUrl } from '../../favicon'
 
 // Real favicons of each tool's official site — at this size (16px, listed
@@ -116,7 +117,7 @@ export function CompetencesPanel() {
   return (
     <div>
       <span className="tag">Plan de Jeu</span>
-      <h2>Compétences</h2>
+      <Title>Compétences</Title>
       <p style={{ marginBottom: 18 }}>Compétences clés, par catégorie.</p>
       <div className="card-grid">
         {SKILL_GROUPS.map((g) => (

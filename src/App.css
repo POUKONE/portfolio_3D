@@ -558,6 +558,57 @@ img.skill-chip-icon {
   from { transform: translateY(100%); }
 }
 
+
+/* ---------- Titles that jump under the pointer ---------- */
+.jump-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.jump {
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+
+.jumpy:hover .jump {
+  animation: jump 0.7s calc(var(--j) * 0.045s) cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+/* the letter right under the pointer stays lifted */
+.jumpy .jump {
+  transition: translate 0.18s ease, rotate 0.18s ease, color 0.3s ease;
+}
+
+.jumpy .jump:hover {
+  translate: 0 -0.14em;
+  rotate: -8deg;
+  color: var(--gold);
+}
+
+.panel h2 .jump:hover {
+  color: var(--blue);
+}
+
+@keyframes jump {
+  0% { transform: none; }
+  20% { transform: scale(1.14, 0.82); }
+  48% { transform: translateY(-0.3em) rotate(6deg) scale(0.94, 1.08); color: var(--gold); }
+  75% { transform: translateY(0) scale(1.06, 0.94); }
+  100% { transform: none; }
+}
+
+.panel h2.jumpy:hover .jump {
+  animation-name: jump-blue;
+}
+
+@keyframes jump-blue {
+  0% { transform: none; }
+  20% { transform: scale(1.14, 0.82); }
+  48% { transform: translateY(-0.3em) rotate(6deg) scale(0.94, 1.08); color: var(--blue); }
+  75% { transform: translateY(0) scale(1.06, 0.94); }
+  100% { transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
