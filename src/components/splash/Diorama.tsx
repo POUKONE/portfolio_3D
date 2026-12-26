@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { Figure, type Gait } from '../scene/Figure'
 import { LOOKS, TEAM_KIT } from '../scene/kit'
-import { createBallTexture } from './ballTexture'
+import { createBallTexture } from '../scene/ballTexture'
 import type { PanelKey } from '../../App'
 
 const STILL = window.matchMedia('(prefers-reduced-motion: reduce)').matches

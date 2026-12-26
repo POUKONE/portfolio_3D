@@ -60,8 +60,8 @@ function focusFromAnchor([x, y, z]: [number, number, number], portrait: boolean,
     return { position, target }
   }
   return portrait
-    ? { position: [x, y + 4.5, z + 9] as [number, number, number], target: [x, y - 1.2, z] as [number, number, number] }
-    : { position: [x, y + 4.5, z + 6] as [number, number, number], target: [x + 2.6, y + 1.3, z] as [number, number, number] }
+    ? { position: [x, y + 4.5, z + 9] as [number, number, number], target: [x, y - 2.6, z] as [number, number, number] }
+    : { position: [x, y + 2.6, z + 4.4] as [number, number, number], target: [x + 1.7, y + 1.2, z] as [number, number, number] }
 }
 
 // Where the camera goes for each section; 'home' has none and keeps the overview.
@@ -141,6 +141,7 @@ export function Scene({
             active={activePanel === p.panel}
             number={p.number}
             look={LOOKS[p.number]}
+            holdsBall={p.number === 4 || p.number === 9}
             onClick={() => onOpenPanel(p.panel)}
             hoverLabel={p.label}
             showLabel={!activePanel}
@@ -170,7 +171,7 @@ export function Scene({
           jerseyColor="#111111"
           shortsColor="#111111"
           sockColor="#111111"
-          shoeColor="#000000"
+          shoeColor="#1c1c1e"
           sunglasses
         />
 
