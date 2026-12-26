@@ -4,7 +4,7 @@ export function HomePanel() {
       <span className="tag">Alternance 2026</span>
       <h2>Ibrahima Poukone</h2>
       <p style={{ marginBottom: 18 }}>
-        Étudiant en Bac+4 Data & IA, fort de 2 ans d'expérience en data et développement
+        Étudiant en Bac+4 Data & IA, fort de 3 ans d'expérience en data et développement
         backend, et de plusieurs projets menés de bout en bout : machine learning appliqué,
         ingénierie de données et applications full-stack déployées en production. À l'aise sur
         tout le cycle d'un projet data, de la modélisation à la mise en production.
@@ -16,7 +16,7 @@ export function HomePanel() {
       </div>
       <div className="stat-row">
         <span>Années d'expérience</span>
-        <span>2+</span>
+        <span>3+</span>
       </div>
       <div className="stat-row">
         <span>Coup de signature</span>
