@@ -100,7 +100,7 @@ export function Scene({
   const cameraFocus = useMemo(() => (anchor ? focusFromAnchor(anchor, portrait, activePanel === 'contact') : null), [anchor, portrait, activePanel])
   const ballTarget = useMemo<[number, number, number]>(() => {
     if (!anchor || activePanel === 'help') return [0, BALL_RADIUS, 0]
-    return [anchor[0], BALL_RADIUS, anchor[2] + (activePanel === 'contact' ? 1.4 : 0.55)]
+    return activePanel === 'contact' ? [anchor[0], BALL_RADIUS, anchor[2] + 1.4] : [anchor[0] + 1, BALL_RADIUS, anchor[2] + 0.3]
   }, [anchor, activePanel])
   const controlsRef = useRef<OrbitControlsImpl>(null)
   const overview = portrait ? OVERVIEW_PORTRAIT_POSITION : DEFAULT_CAMERA_POSITION
@@ -141,7 +141,7 @@ export function Scene({
             active={activePanel === p.panel}
             number={p.number}
             look={LOOKS[p.number]}
-            holdsBall={p.number === 4 || p.number === 9}
+            holdsBall
             onClick={() => onOpenPanel(p.panel)}
             hoverLabel={p.label}
             showLabel={!activePanel}
@@ -153,10 +153,10 @@ export function Scene({
           position={REFEREE_POSITION}
           look={REFEREE_LOOK}
           active={activePanel === 'help'}
-          jerseyColor="#111111"
-          shortsColor="#111111"
-          sockColor="#111111"
-          shoeColor="#111111"
+          jerseyColor="#f2b83b"
+          shortsColor="#1c1c1e"
+          sockColor="#1c1c1e"
+          shoeColor="#1c1c1e"
           whistleColor="#e11d1d"
           onClick={() => onOpenPanel('help')}
           hoverLabel="Aide"
