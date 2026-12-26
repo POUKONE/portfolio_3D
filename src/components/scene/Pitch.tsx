@@ -19,6 +19,12 @@ function usePitchTexture() {
       ctx.fillRect(0, i * stripeH, canvas.width, stripeH)
     }
 
+    // grass blades: thousands of short strokes, lighter and darker
+    for (let i = 0; i < 70000; i++) {
+      ctx.fillStyle = Math.random() < 0.5 ? 'rgba(190,255,150,0.09)' : 'rgba(0,30,0,0.13)'
+      ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, 2, 3 + Math.random() * 6)
+    }
+
     ctx.strokeStyle = 'rgba(255,255,255,0.9)'
     ctx.lineWidth = 6
     const margin = 40
@@ -51,6 +57,7 @@ function usePitchTexture() {
 
     const texture = new THREE.CanvasTexture(canvas)
     texture.colorSpace = THREE.SRGBColorSpace
+    texture.anisotropy = 8
     return texture
   }, [])
 }

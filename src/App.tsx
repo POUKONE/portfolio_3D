@@ -32,7 +32,7 @@ export type PanelKey =
 function App() {
   const [entered, setEntered] = useState(false)
   const [muted, setMuted] = useState(true)
-  const [isNight, setIsNight] = useState(false)
+  const [isNight, setIsNight] = useState(true)
   const [activePanel, setActivePanel] = useState<PanelKey>(null)
   const [fireworksKey, setFireworksKey] = useState(0)
   const [showFireworks, setShowFireworks] = useState(false)

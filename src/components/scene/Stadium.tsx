@@ -1,9 +1,16 @@
-import { useMemo } from 'react'
-import { Instances, Instance } from '@react-three/drei'
+import { useLayoutEffect, useMemo, useRef } from 'react'
+import * as THREE from 'three'
+import { useFrame } from '@react-three/fiber'
 import { PITCH_LENGTH, PITCH_WIDTH } from './Pitch'
 
 const CROWD_COLORS = ['#e63946', '#f1faee', '#457b9d', '#ffb703', '#2f9e44']
 
+const ROWS = 8
+const SPACING = 0.8
+const STILL = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// A stepped stand filled with spectators (one draw call for bodies, one for heads)
+// who stand up in turn: a Mexican wave.
 function StandBlock({
   position,
   rotation,
@@ -13,35 +20,60 @@ function StandBlock({
   rotation: [number, number, number]
   length: number
 }) {
+  const bodies = useRef<THREE.InstancedMesh>(null)
+  const heads = useRef<THREE.InstancedMesh>(null)
   const seats = useMemo(() => {
-    const rows = 4
-    const cols = Math.floor(length / 1.1)
-    const list: { pos: [number, number, number]; color: string }[] = []
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        list.push({
-          pos: [c * 1.1 - (cols * 1.1) / 2, r * 0.55, r * 0.7],
-          color: CROWD_COLORS[Math.floor(Math.random() * CROWD_COLORS.length)],
-        })
+    const cols = Math.floor(length / SPACING)
+    return Array.from({ length: ROWS * cols }, (_, i) => {
+      const r = Math.floor(i / cols)
+      return {
+        x: (i % cols) * SPACING - ((cols - 1) * SPACING) / 2,
+        y: r * 0.55 + 0.55,
+        z: -r * 0.8,
+        color: CROWD_COLORS[Math.floor(Math.random() * CROWD_COLORS.length)],
       }
-    }
-    return list
+    })
   }, [length])
+
+  function place(time: number) {
+    const m = new THREE.Matrix4()
+    seats.forEach((seat, i) => {
+      const lift = Math.pow(Math.max(0, Math.sin(time * 1.6 - seat.x * 0.16 - position[0] * 0.1)), 14) * 0.45
+      bodies.current!.setMatrixAt(i, m.makeTranslation(seat.x, seat.y + lift, seat.z))
+      heads.current!.setMatrixAt(i, m.makeTranslation(seat.x, seat.y + lift + 0.44, seat.z))
+    })
+    bodies.current!.instanceMatrix.needsUpdate = true
+    heads.current!.instanceMatrix.needsUpdate = true
+  }
+
+  useLayoutEffect(() => {
+    const color = new THREE.Color()
+    seats.forEach((seat, i) => bodies.current!.setColorAt(i, color.set(seat.color)))
+    bodies.current!.instanceColor!.needsUpdate = true
+    place(0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seats])
+
+  useFrame((state) => {
+    if (!STILL) place(state.clock.elapsedTime)
+  })
 
   return (
     <group position={position} rotation={rotation}>
-      {/* stand base/roof */}
-      <mesh position={[0, 1.6, 1.4]} castShadow receiveShadow>
-        <boxGeometry args={[length + 1, 0.3, 4]} />
-        <meshStandardMaterial color="#3a3f4b" />
-      </mesh>
-      <Instances limit={seats.length}>
-        <boxGeometry args={[0.5, 0.5, 0.5]} />
-        <meshStandardMaterial />
-        {seats.map((s, i) => (
-          <Instance key={i} position={s.pos} color={s.color} />
-        ))}
-      </Instances>
+      {Array.from({ length: ROWS }, (_, r) => (
+        <mesh key={r} position={[0, (r * 0.55) / 2 + 0.1, -r * 0.8]} receiveShadow>
+          <boxGeometry args={[length, r * 0.55 + 0.2, 0.8]} />
+          <meshStandardMaterial color={r % 2 ? '#454b57' : '#3a3f4b'} />
+        </mesh>
+      ))}
+      <instancedMesh ref={bodies} args={[undefined, undefined, seats.length]} frustumCulled={false}>
+        <capsuleGeometry args={[0.2, 0.28, 3, 8]} />
+        <meshStandardMaterial roughness={0.8} />
+      </instancedMesh>
+      <instancedMesh ref={heads} args={[undefined, undefined, seats.length]} frustumCulled={false}>
+        <sphereGeometry args={[0.14, 8, 8]} />
+        <meshStandardMaterial color="#8d5a3b" roughness={0.8} />
+      </instancedMesh>
     </group>
   )
 }

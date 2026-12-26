@@ -639,3 +639,56 @@ img.skill-chip-icon {
     animation-delay: 0s !important;
   }
 }
+
+/* ---------- Broadcast typography (Barlow) ---------- */
+.splash h1,
+.panel h2,
+.panel h3,
+.hotspot-label,
+.kickoff-btn,
+.teamsheet-number {
+  font-family: var(--display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.panel h2 {
+  font-size: 2.6rem;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.panel h3,
+.timeline-item h3,
+.project-card h3 {
+  font-size: 1.3rem;
+  line-height: 1.15;
+}
+
+.panel {
+  font-size: 1.05rem;
+}
+
+.tour-nav button {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* same size for every label, near or far */
+.hotspot-label {
+  font-size: 1.05rem;
+  padding: 4px 12px;
+  border-radius: 8px;
+  border-width: 2px;
+}
+
+@media (orientation: portrait) {
+  .hotspot-label {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+  }
+}

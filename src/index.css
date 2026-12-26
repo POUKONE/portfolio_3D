@@ -6,8 +6,8 @@
   --ink: #0d1b0f;
   --paper: #f6fbf3;
   --line: rgba(255, 255, 255, 0.85);
-  --sans: 'Segoe UI', system-ui, Roboto, sans-serif;
-  --display: 'Arial Black', 'Segoe UI', system-ui, sans-serif;
+  --sans: 'Barlow', system-ui, sans-serif;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   color-scheme: dark;
 }
 

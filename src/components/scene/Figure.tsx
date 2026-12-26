@@ -1,148 +1,50 @@
-import { useMemo, useRef, useState } from 'react'
-import type { Group } from 'three'
+import { useCallback, useRef, useState } from 'react'
 import * as THREE from 'three'
+import type { Group } from 'three'
 import { useFrame } from '@react-three/fiber'
-import { Html, Text } from '@react-three/drei'
+import { Html } from '@react-three/drei'
 import { GlowRing } from './GlowRing'
+import { SCENE_FONT, useCanvasTexture } from './useCanvasTexture'
 
-function useCrestTexture(initials: string) {
-  return useMemo(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 128
-    canvas.height = 160
-    const ctx = canvas.getContext('2d')!
-    const w = canvas.width
-    const h = canvas.height
-    const r = w * 0.16
+const SKIN = '#8d5a3b'
+const HAIR = '#17100c'
 
-    ctx.beginPath()
-    ctx.moveTo(0, r)
-    ctx.quadraticCurveTo(0, 0, r, 0)
-    ctx.lineTo(w - r, 0)
-    ctx.quadraticCurveTo(w, 0, w, r)
-    ctx.lineTo(w, h * 0.5)
-    ctx.quadraticCurveTo(w, h * 0.78, w / 2, h)
-    ctx.quadraticCurveTo(0, h * 0.78, 0, h * 0.5)
-    ctx.closePath()
+// One body shape for everyone, so the whole team looks alike. Heights are evenly
+// spaced so the jersey texture maps linearly from hem (v=0) to collar (v=1).
+const TORSO = [0.155, 0.145, 0.158, 0.185, 0.205, 0.195, 0.07].map((r, i) => new THREE.Vector2(r, 0.92 + i * 0.1))
 
-    ctx.fillStyle = '#f6f2e4'
-    ctx.fill()
-    ctx.lineWidth = 7
-    ctx.strokeStyle = '#c9962e'
-    ctx.stroke()
-
-    ctx.fillStyle = '#0b3d91'
-    ctx.font = `bold ${w * 0.42}px system-ui, sans-serif`
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(initials, w / 2, h * 0.42)
-
-    ctx.fillStyle = '#1f6b3a'
-    ctx.fillRect(w * 0.28, h * 0.62, w * 0.44, h * 0.05)
-
-    const texture = new THREE.CanvasTexture(canvas)
-    texture.colorSpace = THREE.SRGBColorSpace
-    return texture
-  }, [initials])
+function Limb({ from, to, top, bottom, color }: { from: number; to: number; top: number; bottom: number; color: string }) {
+  return (
+    <mesh castShadow position={[0, (from + to) / 2, 0]}>
+      <cylinderGeometry args={[top, bottom, from - to, 14]} />
+      <meshStandardMaterial color={color} roughness={0.7} />
+    </mesh>
+  )
 }
 
-// Warm turned-wood grain, used for the head, forearms, hands and bare lower legs.
-function useWoodTexture() {
-  return useMemo(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 256
-    canvas.height = 256
-    const ctx = canvas.getContext('2d')!
-    const w = canvas.width
-    const h = canvas.height
-
-    ctx.fillStyle = '#c08a55'
-    ctx.fillRect(0, 0, w, h)
-
-    for (let i = 0; i < 16; i++) {
-      const baseR = 8 + i * 8.5
-      ctx.beginPath()
-      for (let a = 0; a <= Math.PI * 2 + 0.15; a += 0.08) {
-        const wobble = Math.sin(a * 4 + i * 1.3) * 3.5
-        const r = baseR + wobble
-        const x = w / 2 + Math.cos(a) * r * 1.35
-        const y = h / 2 + Math.sin(a) * r * 0.62
-        if (a === 0) ctx.moveTo(x, y)
-        else ctx.lineTo(x, y)
-      }
-      ctx.strokeStyle = i % 2 === 0 ? 'rgba(96, 58, 26, 0.32)' : 'rgba(150, 102, 58, 0.22)'
-      ctx.lineWidth = 2
-      ctx.stroke()
-    }
-
-    for (let i = 0; i < 60; i++) {
-      const x = Math.random() * w
-      ctx.strokeStyle = `rgba(80, 48, 20, ${0.04 + Math.random() * 0.08})`
-      ctx.beginPath()
-      ctx.moveTo(x, 0)
-      ctx.lineTo(x + (Math.random() * 8 - 4), h)
-      ctx.stroke()
-    }
-
-    const texture = new THREE.CanvasTexture(canvas)
-    texture.colorSpace = THREE.SRGBColorSpace
-    texture.wrapS = THREE.RepeatWrapping
-    texture.wrapT = THREE.RepeatWrapping
-    return texture
-  }, [])
-}
-
-// Woven-cloth look for the jersey and shorts: the base color plus a faint cross-hatch.
-function useFabricTexture(baseColor: string) {
-  return useMemo(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 128
-    canvas.height = 128
-    const ctx = canvas.getContext('2d')!
-    const w = canvas.width
-    const h = canvas.height
-
-    ctx.fillStyle = baseColor
-    ctx.fillRect(0, 0, w, h)
-
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)'
-    ctx.lineWidth = 1
-    for (let x = 0; x <= w; x += 4) {
-      ctx.beginPath()
-      ctx.moveTo(x, 0)
-      ctx.lineTo(x, h)
-      ctx.stroke()
-    }
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)'
-    for (let y = 0; y <= h; y += 4) {
-      ctx.beginPath()
-      ctx.moveTo(0, y)
-      ctx.lineTo(w, y)
-      ctx.stroke()
-    }
-
-    const texture = new THREE.CanvasTexture(canvas)
-    texture.colorSpace = THREE.SRGBColorSpace
-    texture.wrapS = THREE.RepeatWrapping
-    texture.wrapT = THREE.RepeatWrapping
-    return texture
-  }, [baseColor])
+function Ball({ at, r, color }: { at: [number, number, number]; r: number; color: string }) {
+  return (
+    <mesh castShadow position={at}>
+      <sphereGeometry args={[r, 14, 14]} />
+      <meshStandardMaterial color={color} roughness={0.7} />
+    </mesh>
+  )
 }
 
 export function Figure({
   position,
   rotationY = 0,
-  scale = 1.15,
+  scale = 1.4,
   jerseyColor,
   shortsColor,
   sockColor,
   shoeColor = '#1a1a1a',
   whistleColor,
   number,
-  numberColor = '#ffffff',
+  name,
   sunglasses = false,
-  crest = false,
-  crestInitials = 'IP',
+  trousers = false,
+  active = false,
   onClick,
   hoverLabel,
   showLabel,
@@ -156,28 +58,64 @@ export function Figure({
   shoeColor?: string
   whistleColor?: string
   number?: number
-  numberColor?: string
+  name?: string
   sunglasses?: boolean
-  crest?: boolean
-  crestInitials?: string
+  /** long trousers and sleeves, for the coach */
+  trousers?: boolean
+  /** raises an arm to greet, when this player's section is open */
+  active?: boolean
   onClick?: () => void
   hoverLabel?: string
   showLabel?: boolean
 }) {
-  const crestTexture = useCrestTexture(crestInitials)
-  const woodTexture = useWoodTexture()
-  const jerseyTexture = useFabricTexture(jerseyColor)
-  const shortsTexture = useFabricTexture(shortsColor)
+  const drawJersey = useCallback(
+    (ctx: CanvasRenderingContext2D) => {
+      const { width: w, height: h } = ctx.canvas
+      ctx.fillStyle = jerseyColor
+      ctx.fillRect(0, 0, w, h)
+      // collar
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(0, 0, w, 14)
+      if (number === undefined) return
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      // the front of the body is the texture seam, so draw on both edges
+      ctx.font = `800 96px ${SCENE_FONT}`
+      ctx.fillText(String(number), 0, h * 0.48)
+      ctx.fillText(String(number), w, h * 0.48)
+      ctx.fillStyle = '#ffd166'
+      ctx.fillRect(w - 58, h * 0.14, 24, 30)
+      // back: name above the number
+      ctx.fillStyle = '#ffffff'
+      ctx.fillText(String(number), w / 2, h * 0.6)
+      ctx.font = `800 40px ${SCENE_FONT}`
+      ctx.fillText((name ?? '').toUpperCase(), w / 2, h * 0.27)
+    },
+    [jerseyColor, number, name],
+  )
+  const jersey = useCanvasTexture(512, 256, drawJersey)
+
   const groupRef = useRef<Group>(null)
-  const phase = useRef(Math.random() * Math.PI * 2)
+  const bodyRef = useRef<Group>(null)
+  const headRef = useRef<Group>(null)
+  const leftArm = useRef<Group>(null)
+  const rightArm = useRef<Group>(null)
+  const phase = useRef(position[0] * 0.7 + position[2])
   const [hovered, setHovered] = useState(false)
   const interactive = typeof onClick === 'function'
 
-  useFrame((state) => {
-    if (!groupRef.current) return
-    groupRef.current.position.y =
-      position[1] + Math.sin(state.clock.elapsedTime * 1.6 + phase.current) * 0.02
+  useFrame((state, delta) => {
+    const t = state.clock.elapsedTime + phase.current
+    if (bodyRef.current) bodyRef.current.position.y = Math.sin(t * 1.8) * 0.008
+    if (headRef.current) headRef.current.rotation.y = Math.sin(t * 0.5) * 0.25
+    if (leftArm.current) leftArm.current.rotation.z = -0.14 - Math.sin(t * 1.8) * 0.02
+    if (rightArm.current) {
+      const goal = active ? 2.55 + Math.sin(t * 7) * 0.22 : 0.14 + Math.sin(t * 1.8) * 0.02
+      rightArm.current.rotation.z = THREE.MathUtils.damp(rightArm.current.rotation.z, goal, 7, delta)
+    }
   })
+
+  const sleeve = trousers ? jerseyColor : SKIN
 
   return (
     <group
@@ -188,9 +126,6 @@ export function Figure({
         interactive
           ? (e) => {
               e.stopPropagation()
-              // Hide the floating title immediately — once the camera eases
-              // in close for this section, the label would be oversized and
-              // poorly framed (and the panel shows the title anyway).
               setHovered(false)
               onClick?.()
             }
@@ -201,6 +136,7 @@ export function Figure({
           ? (e) => {
               e.stopPropagation()
               setHovered(true)
+              document.body.style.cursor = 'pointer'
             }
           : undefined
       }
@@ -208,151 +144,89 @@ export function Figure({
         interactive
           ? () => {
               setHovered(false)
+              document.body.style.cursor = ''
             }
           : undefined
       }
     >
-      {interactive && <GlowRing radius={0.45} color="#8fcf9e" position={[0, 0.02, 0]} />}
+      {interactive && <GlowRing radius={0.55} color="#ffd166" position={[0, 0.02, 0]} />}
       {interactive && (hovered || showLabel) && hoverLabel && (
-        <Html position={[0, 2.05 * scale, 0]} center distanceFactor={11} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
+        <Html position={[0, 2.05 * scale, 0]} center zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
           <div className="hotspot-label">{hoverLabel}</div>
         </Html>
       )}
-      <group scale={scale * (interactive && hovered ? 1.05 : 1)}>
-        {/* shoes: glossy plastic cleats */}
-        <mesh castShadow position={[-0.115, 0.07, 0.03]} rotation={[Math.PI / 2, 0, 0]}>
-          <capsuleGeometry args={[0.07, 0.1, 4, 8]} />
-          <meshStandardMaterial color={shoeColor} roughness={0.35} />
+      {/* generous invisible hit area: the limbs alone are hard to tap */}
+      {interactive && (
+        <mesh position={[0, 0.95 * scale, 0]} visible={false}>
+          <cylinderGeometry args={[0.55, 0.55, 1.9 * scale, 8]} />
         </mesh>
-        <mesh castShadow position={[0.115, 0.07, 0.03]} rotation={[Math.PI / 2, 0, 0]}>
-          <capsuleGeometry args={[0.07, 0.1, 4, 8]} />
-          <meshStandardMaterial color={shoeColor} roughness={0.35} />
-        </mesh>
+      )}
 
-        {/* ankle bands */}
-        <mesh castShadow position={[-0.115, 0.16, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.082, 0.024, 8, 16]} />
-          <meshStandardMaterial color={sockColor} />
-        </mesh>
-        <mesh castShadow position={[0.115, 0.16, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.082, 0.024, 8, 16]} />
-          <meshStandardMaterial color={sockColor} />
-        </mesh>
+      <group scale={scale * (hovered ? 1.06 : 1)}>
+        {[-0.095, 0.095].map((x) => (
+          <group key={x} position={[x, 0, 0]}>
+            <mesh castShadow position={[0, 0.055, 0.05]} scale={[1, 0.75, 1.7]}>
+              <sphereGeometry args={[0.07, 14, 14]} />
+              <meshStandardMaterial color={shoeColor} roughness={0.3} />
+            </mesh>
+            <Limb from={0.49} to={0.07} top={0.066} bottom={0.045} color={sockColor} />
+            <Limb from={0.49} to={0.45} top={0.069} bottom={0.069} color="#ffffff" />
+            <Ball at={[0, 0.51, 0]} r={0.062} color={trousers ? shortsColor : SKIN} />
+            <Limb from={0.9} to={0.51} top={0.085} bottom={0.062} color={trousers ? shortsColor : SKIN} />
+            <Limb from={0.97} to={trousers ? 0.45 : 0.66} top={0.1} bottom={trousers ? 0.072 : 0.096} color={shortsColor} />
+          </group>
+        ))}
 
-        {/* bare wooden legs */}
-        <mesh castShadow position={[-0.115, 0.405, 0]}>
-          <capsuleGeometry args={[0.078, 0.42, 4, 10]} />
-          <meshStandardMaterial map={woodTexture} roughness={0.85} />
-        </mesh>
-        <mesh castShadow position={[0.115, 0.405, 0]}>
-          <capsuleGeometry args={[0.078, 0.42, 4, 10]} />
-          <meshStandardMaterial map={woodTexture} roughness={0.85} />
-        </mesh>
-
-        {/* shorts */}
-        <mesh castShadow position={[0, 0.85, 0]}>
-          <capsuleGeometry args={[0.17, 0.09, 4, 12]} />
-          <meshStandardMaterial map={shortsTexture} roughness={0.75} />
-        </mesh>
-
-        {/* torso jersey */}
-        <mesh castShadow position={[0, 1.275, 0]}>
-          <capsuleGeometry args={[0.135, 0.26, 4, 12]} />
-          <meshStandardMaterial map={jerseyTexture} roughness={0.75} />
-        </mesh>
-
-        {crest && (
-          <mesh position={[-0.07, 1.36, 0.125]}>
-            <planeGeometry args={[0.085, 0.105]} />
-            <meshBasicMaterial map={crestTexture} transparent />
+        <group ref={bodyRef}>
+          <mesh castShadow position={[0, 0.94, 0]} scale={[1, 0.75, 0.7]}>
+            <sphereGeometry args={[0.165, 18, 14]} />
+            <meshStandardMaterial color={shortsColor} roughness={0.75} />
           </mesh>
-        )}
-
-        {typeof number === 'number' && (
-          <>
-            <Text
-              position={[0, 1.275, 0.14]}
-              fontSize={0.15}
-              color={numberColor}
-              anchorX="center"
-              anchorY="middle"
-            >
-              {number}
-            </Text>
-            <Text
-              position={[0, 1.275, -0.14]}
-              rotation={[0, Math.PI, 0]}
-              fontSize={0.15}
-              color={numberColor}
-              anchorX="center"
-              anchorY="middle"
-            >
-              {number}
-            </Text>
-          </>
-        )}
-
-        {/* short jersey sleeves */}
-        <mesh castShadow position={[-0.18, 1.44, 0]} rotation={[0, 0, 0.16]}>
-          <capsuleGeometry args={[0.058, 0.1, 4, 8]} />
-          <meshStandardMaterial map={jerseyTexture} roughness={0.75} />
-        </mesh>
-        <mesh castShadow position={[0.18, 1.44, 0]} rotation={[0, 0, -0.16]}>
-          <capsuleGeometry args={[0.058, 0.1, 4, 8]} />
-          <meshStandardMaterial map={jerseyTexture} roughness={0.75} />
-        </mesh>
-
-        {/* bare wooden forearms */}
-        <mesh castShadow position={[-0.195, 1.22, 0]} rotation={[0, 0, 0.16]}>
-          <capsuleGeometry args={[0.046, 0.26, 4, 8]} />
-          <meshStandardMaterial map={woodTexture} roughness={0.85} />
-        </mesh>
-        <mesh castShadow position={[0.195, 1.22, 0]} rotation={[0, 0, -0.16]}>
-          <capsuleGeometry args={[0.046, 0.26, 4, 8]} />
-          <meshStandardMaterial map={woodTexture} roughness={0.85} />
-        </mesh>
-
-        {/* rounded wooden hands, no fingers - like a turned peg-doll */}
-        <mesh castShadow position={[-0.22, 1.06, 0]}>
-          <sphereGeometry args={[0.058, 12, 12]} />
-          <meshStandardMaterial map={woodTexture} roughness={0.85} />
-        </mesh>
-        <mesh castShadow position={[0.22, 1.06, 0]}>
-          <sphereGeometry args={[0.058, 12, 12]} />
-          <meshStandardMaterial map={woodTexture} roughness={0.85} />
-        </mesh>
-
-        {/* head: smooth turned-wood ball, painted dot eyes, no hair */}
-        <mesh castShadow position={[0, 1.58, 0]}>
-          <sphereGeometry args={[0.135, 20, 20]} />
-          <meshStandardMaterial map={woodTexture} roughness={0.7} />
-        </mesh>
-        <mesh position={[-0.045, 1.585, 0.125]}>
-          <sphereGeometry args={[0.014, 8, 8]} />
-          <meshStandardMaterial color="#2a1a10" roughness={0.4} />
-        </mesh>
-        <mesh position={[0.045, 1.585, 0.125]}>
-          <sphereGeometry args={[0.014, 8, 8]} />
-          <meshStandardMaterial color="#2a1a10" roughness={0.4} />
-        </mesh>
-        <mesh position={[0, 1.535, 0.13]} rotation={[0, 0, 0]}>
-          <boxGeometry args={[0.03, 0.008, 0.006]} />
-          <meshStandardMaterial color="#5c3a1e" />
-        </mesh>
-
-        {whistleColor && (
-          <mesh position={[0, 1.55, 0.145]}>
-            <sphereGeometry args={[0.04, 10, 10]} />
-            <meshStandardMaterial color={whistleColor} />
+          <mesh castShadow scale={[1, 1, 0.66]}>
+            <latheGeometry args={[TORSO, 36]} />
+            <meshStandardMaterial map={jersey} roughness={0.72} />
           </mesh>
-        )}
 
-        {sunglasses && (
-          <mesh position={[0, 1.595, 0.13]}>
-            <boxGeometry args={[0.22, 0.05, 0.03]} />
-            <meshStandardMaterial color="#0a0a0a" roughness={0.2} metalness={0.4} />
-          </mesh>
-        )}
+          {([[-1, leftArm], [1, rightArm]] as const).map(([side, ref]) => (
+            <group key={side} ref={ref} position={[side * 0.2, 1.4, 0]} rotation={[0, 0, side * 0.14]}>
+              <Ball at={[0, 0, 0]} r={0.07} color={jerseyColor} />
+              <Limb from={0} to={-0.17} top={0.068} bottom={0.056} color={jerseyColor} />
+              <Limb from={-0.17} to={-0.31} top={0.045} bottom={0.04} color={sleeve} />
+              <Limb from={-0.31} to={-0.54} top={0.042} bottom={0.028} color={sleeve} />
+              <Ball at={[0, -0.57, 0]} r={0.043} color={SKIN} />
+            </group>
+          ))}
+
+          <Limb from={1.56} to={1.48} top={0.052} bottom={0.06} color={SKIN} />
+          <group ref={headRef} position={[0, 1.65, 0]}>
+            <mesh castShadow scale={[0.93, 1.12, 0.98]}>
+              <sphereGeometry args={[0.12, 24, 24]} />
+              <meshStandardMaterial color={SKIN} roughness={0.6} />
+            </mesh>
+            <mesh position={[0, 0.012, -0.008]} rotation={[-0.35, 0, 0]} scale={[0.97, 1.14, 1.02]}>
+              <sphereGeometry args={[0.123, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.42]} />
+              <meshStandardMaterial color={HAIR} roughness={1} />
+            </mesh>
+            {[-1, 1].map((s) => (
+              <group key={s}>
+                <Ball at={[s * 0.113, 0, 0]} r={0.026} color={SKIN} />
+                <Ball at={[s * 0.04, 0.012, 0.11]} r={0.012} color="#1b120c" />
+              </group>
+            ))}
+            <Ball at={[0, -0.022, 0.117]} r={0.018} color={SKIN} />
+            <mesh position={[0, -0.062, 0.106]}>
+              <boxGeometry args={[0.045, 0.01, 0.01]} />
+              <meshStandardMaterial color="#5a2e24" />
+            </mesh>
+            {sunglasses && (
+              <mesh position={[0, 0.015, 0.12]}>
+                <boxGeometry args={[0.18, 0.042, 0.03]} />
+                <meshStandardMaterial color="#0a0a0a" roughness={0.2} metalness={0.4} />
+              </mesh>
+            )}
+          </group>
+          {whistleColor && <Ball at={[0.02, 1.33, 0.14]} r={0.035} color={whistleColor} />}
+        </group>
       </group>
     </group>
   )

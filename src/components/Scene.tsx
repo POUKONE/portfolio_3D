@@ -7,6 +7,7 @@ import { Goal } from './scene/Goal'
 import { Football, BALL_RADIUS, DEFAULT_ROLL_SPEED } from './scene/Football'
 import { Stadium, STADIUM_HALF_LENGTH, STADIUM_HALF_WIDTH } from './scene/Stadium'
 import { Scoreboard } from './scene/Scoreboard'
+import { AdBoards } from './scene/AdBoards'
 import { Lighting } from './scene/Lighting'
 import { Figure } from './scene/Figure'
 import { TrophyCase } from './scene/TrophyCase'
@@ -14,7 +15,7 @@ import { CameraRig } from './scene/CameraRig'
 import { SectionShowcase, isThemedShowcaseKey } from './scene/SectionShowcase'
 import type { PanelKey } from '../App'
 
-const TROPHY_RING_RADIUS = STADIUM_HALF_WIDTH + 14
+const TROPHY_RING_RADIUS = STADIUM_HALF_WIDTH + 24
 const TROPHY_ANGLES_DEG = [20, 70, 110, 160, 200, 250, 290, 340]
 
 const TEAM_KIT = {
@@ -22,8 +23,6 @@ const TEAM_KIT = {
   shortsColor: '#ffffff',
   sockColor: '#0b3d91',
   shoeColor: '#c81e1e',
-  crest: true,
-  crestInitials: 'IP',
 }
 
 // 3-1-2 formation, entirely inside the lower half of the pitch (z > 0, closest to the default camera).
@@ -31,17 +30,16 @@ const TEAM_KIT = {
 // midfielder -> Intérêts & Loisirs, forwards -> Projets/Langues. Contact lives on the far goal.
 const FORMATION_3_1_2: {
   position: [number, number, number]
-  rotationY: number
   number: number
   panel: PanelKey
   label: string
 }[] = [
-  { position: [-9, 0, 12], rotationY: Math.PI - 0.3, number: 4, panel: 'formation', label: 'Formation' },
-  { position: [0, 0, 12], rotationY: Math.PI, number: 5, panel: 'experience', label: 'Expérience' },
-  { position: [9, 0, 12], rotationY: Math.PI + 0.3, number: 2, panel: 'competences', label: 'Compétences' },
-  { position: [0, 0, 7], rotationY: Math.PI, number: 8, panel: 'interests', label: 'Intérêts' },
-  { position: [-6.5, 0, 2], rotationY: Math.PI - 0.4, number: 10, panel: 'projects', label: 'Projets' },
-  { position: [6.5, 0, 2], rotationY: Math.PI + 0.4, number: 9, panel: 'languages', label: 'Langues' },
+  { position: [-9, 0, 12], number: 4, panel: 'formation', label: 'Formation' },
+  { position: [0, 0, 12], number: 5, panel: 'experience', label: 'Expérience' },
+  { position: [9, 0, 12], number: 2, panel: 'competences', label: 'Compétences' },
+  { position: [0, 0, 7], number: 8, panel: 'interests', label: 'Intérêts' },
+  { position: [-6.5, 0, 2], number: 10, panel: 'projects', label: 'Projets' },
+  { position: [6.5, 0, 2], number: 9, panel: 'languages', label: 'Langues' },
 ]
 
 // Coach: inside the stadium bowl, on the touchline (not on the pitch itself)
@@ -69,7 +67,7 @@ function focusFromAnchor([x, y, z]: [number, number, number], portrait: boolean,
   }
   return portrait
     ? { position: [x, y + 4.5, z + 9] as [number, number, number], target: [x, y - 1.2, z] as [number, number, number] }
-    : { position: [x, y + 3.4, z + 4.5] as [number, number, number], target: [x + 2.6, y + 2, z] as [number, number, number] }
+    : { position: [x, y + 4.5, z + 6] as [number, number, number], target: [x + 2.6, y + 1.3, z] as [number, number, number] }
 }
 
 // Where the camera goes for each section; 'home' has none and keeps the overview.
@@ -77,6 +75,18 @@ const ANCHORS: Partial<Record<NonNullable<PanelKey>, [number, number, number]>> 
   ...Object.fromEntries(FORMATION_3_1_2.map((p) => [p.panel, p.position])),
   contact: FAR_GOAL_POSITION,
   help: REFEREE_POSITION,
+}
+
+const SCREEN_TITLES: Record<NonNullable<PanelKey>, string> = {
+  home: 'Présentation',
+  projects: 'Projets',
+  experience: 'Expérience',
+  competences: 'Compétences',
+  formation: 'Formation',
+  languages: 'Langues',
+  interests: 'Intérêts',
+  contact: 'But !',
+  help: 'Arbitre',
 }
 
 export function Scene({
@@ -103,7 +113,7 @@ export function Scene({
 
   return (
     // starts high above the stadium, then CameraRig flies down to the overview
-    <Canvas shadows camera={{ position: [28, 38, 52], fov: portrait ? 62 : 50 }}>
+    <Canvas shadows camera={{ position: [28, 38, 52], fov: portrait ? 67 : 50 }}>
       <Suspense fallback={null}>
         <Lighting isNight={isNight} />
         <Pitch />
@@ -122,13 +132,19 @@ export function Scene({
           onArrived={() => activePanel === 'contact' && onGoal()}
         />
 
-        <Scoreboard position={[0, 8, -(STADIUM_HALF_LENGTH + 14)]} standHeight={8} />
+        <AdBoards />
+        <Scoreboard
+          position={[0, 8.4, -(STADIUM_HALF_LENGTH + 10)]}
+          standHeight={8.4}
+          title={activePanel ? SCREEN_TITLES[activePanel] : 'Bienvenue'}
+        />
 
         {FORMATION_3_1_2.map((p, i) => (
           <Figure
             key={i}
             position={p.position}
-            rotationY={p.rotationY}
+            name={p.label}
+            active={activePanel === p.panel}
             number={p.number}
             onClick={() => onOpenPanel(p.panel)}
             hoverLabel={p.label}
@@ -139,7 +155,7 @@ export function Scene({
 
         <Figure
           position={REFEREE_POSITION}
-          rotationY={-1.2}
+          active={activePanel === 'help'}
           jerseyColor="#111111"
           shortsColor="#111111"
           sockColor="#111111"
@@ -152,7 +168,8 @@ export function Scene({
         {/* Coach, inside the stadium on the touchline (not on the pitch), black tuxedo + sunglasses */}
         <Figure
           position={COACH_POSITION}
-          rotationY={-Math.PI / 2}
+          rotationY={Math.PI / 2}
+          trousers
           jerseyColor="#111111"
           shortsColor="#111111"
           sockColor="#111111"
@@ -173,7 +190,7 @@ export function Scene({
         </mesh>
 
         {activePanel && anchor && isThemedShowcaseKey(activePanel) && (
-          <SectionShowcase theme={activePanel} position={[anchor[0], anchor[1] + 2.2, anchor[2]]} />
+          <SectionShowcase theme={activePanel} position={[anchor[0] + (portrait ? 0 : 2), anchor[1] + (portrait ? 3.4 : 2), anchor[2] - 1.8]} />
         )}
       </Suspense>
       <OrbitControls
