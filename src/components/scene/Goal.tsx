@@ -7,13 +7,14 @@ type GoalProps = {
   rotation?: [number, number, number]
   onClick?: () => void
   hoverLabel?: string
+  showLabel?: boolean
 }
 
 const POST_W = 6
 const POST_H = 2.4
 const POST_R = 0.09
 
-export function Goal({ position, rotation = [0, 0, 0], onClick, hoverLabel }: GoalProps) {
+export function Goal({ position, rotation = [0, 0, 0], onClick, hoverLabel, showLabel }: GoalProps) {
   const [hovered, setHovered] = useState(false)
   const interactive = typeof onClick === 'function'
 
@@ -41,8 +42,8 @@ export function Goal({ position, rotation = [0, 0, 0], onClick, hoverLabel }: Go
       onPointerOut={interactive ? () => setHovered(false) : undefined}
     >
       {interactive && <GlowRing radius={POST_W / 2 + 0.6} color="#ffd447" position={[0, 0.02, 0]} />}
-      {interactive && hovered && hoverLabel && (
-        <Html position={[0, POST_H + 0.6, 0]} center distanceFactor={14} occlude>
+      {interactive && (hovered || showLabel) && hoverLabel && (
+        <Html position={[0, POST_H + 0.6, 0]} center distanceFactor={14} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
           <div className="hotspot-label">{hoverLabel}</div>
         </Html>
       )}

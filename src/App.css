@@ -510,3 +510,132 @@ img.skill-chip-icon {
     opacity: 0;
   }
 }
+
+/* ---------- Guided tour bar ---------- */
+.tour-nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  margin-inline: auto;
+  width: fit-content;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 209, 102, 0.7);
+  background: rgba(6, 18, 10, 0.88);
+  backdrop-filter: blur(6px);
+}
+
+.tour-list {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tour-nav button {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 11px;
+  background: none;
+  color: var(--paper);
+  font-size: 0.85rem;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tour-nav button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.tour-nav .tour-item[aria-current='page'],
+.tour-nav .tour-next {
+  background: #ffd166;
+  color: #14210f;
+  font-weight: 700;
+}
+
+.tour-nav .tour-arrow {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+/* panel content arrives after the camera has started moving */
+.panel > div > * {
+  animation: rise 0.45s ease both;
+  animation-delay: 0.55s;
+}
+
+.panel > div > :nth-child(1) { animation-delay: 0.2s; }
+.panel > div > :nth-child(2) { animation-delay: 0.27s; }
+.panel > div > :nth-child(3) { animation-delay: 0.34s; }
+.panel > div > :nth-child(4) { animation-delay: 0.41s; }
+.panel > div > :nth-child(5) { animation-delay: 0.48s; }
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.panel {
+  padding-bottom: 96px;
+}
+
+.hotspot-label {
+  font-size: 1.1rem;
+  padding: 6px 16px;
+}
+
+/* ---------- Portrait: the panel becomes a bottom sheet ---------- */
+@media (orientation: portrait) {
+  .panel {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: 62%;
+    border-left: 0;
+    border-top: 3px solid var(--paper);
+    padding-top: 70px;
+    animation: sheet-up 0.3s ease;
+  }
+
+  .panel-close {
+    top: 18px;
+  }
+
+  .tour-nav {
+    width: calc(100vw - 16px);
+    bottom: 8px;
+  }
+
+  .tour-arrow {
+    display: none;
+  }
+
+  .hotspot-label {
+    font-size: 0.8rem;
+    padding: 4px 8px;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
+}

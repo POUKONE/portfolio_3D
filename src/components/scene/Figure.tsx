@@ -145,6 +145,7 @@ export function Figure({
   crestInitials = 'IP',
   onClick,
   hoverLabel,
+  showLabel,
 }: {
   position: [number, number, number]
   rotationY?: number
@@ -161,6 +162,7 @@ export function Figure({
   crestInitials?: string
   onClick?: () => void
   hoverLabel?: string
+  showLabel?: boolean
 }) {
   const crestTexture = useCrestTexture(crestInitials)
   const woodTexture = useWoodTexture()
@@ -211,8 +213,8 @@ export function Figure({
       }
     >
       {interactive && <GlowRing radius={0.45} color="#8fcf9e" position={[0, 0.02, 0]} />}
-      {interactive && hovered && hoverLabel && (
-        <Html position={[0, 2.05 * scale, 0]} center distanceFactor={11} occlude>
+      {interactive && (hovered || showLabel) && hoverLabel && (
+        <Html position={[0, 2.05 * scale, 0]} center distanceFactor={11} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
           <div className="hotspot-label">{hoverLabel}</div>
         </Html>
       )}

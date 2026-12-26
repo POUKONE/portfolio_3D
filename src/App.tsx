@@ -13,6 +13,7 @@ import { LanguagesPanel } from './components/overlay/LanguagesPanel'
 import { ContactPanel } from './components/overlay/ContactPanel'
 import { HelpPanel } from './components/overlay/HelpPanel'
 import { Fireworks } from './components/overlay/Fireworks'
+import { TourNav, tourStep } from './components/overlay/TourNav'
 import { playKickoffFanfare } from './audio/fanfare'
 import { faviconUrl } from './favicon'
 
@@ -96,6 +97,22 @@ function App() {
     }
   }, [])
 
+  function goTo(panel: PanelKey) {
+    playWhistle()
+    setActivePanel(panel)
+  }
+
+  useEffect(() => {
+    if (!entered) return
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setActivePanel(null)
+      else if (e.key === 'ArrowRight') setActivePanel((p) => tourStep(p, 1))
+      else if (e.key === 'ArrowLeft') setActivePanel((p) => tourStep(p, -1))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [entered])
+
   if (!entered) {
     return (
       <Splash
@@ -114,8 +131,7 @@ function App() {
         <Scene
           isNight={isNight}
           activePanel={activePanel}
-          onOpenPanel={setActivePanel}
-          onWhistle={playWhistle}
+          onOpenPanel={goTo}
           onGoal={celebrateGoal}
         />
       </div>
@@ -124,10 +140,7 @@ function App() {
         <button
           className="hud-btn"
           title="Infos"
-          onClick={() => {
-            playWhistle()
-            setActivePanel('home')
-          }}
+          onClick={() => goTo('home')}
         >
           i
         </button>
@@ -148,7 +161,7 @@ function App() {
       </div>
 
       {activePanel && (
-        <Panel onClose={() => setActivePanel(null)}>
+        <Panel key={activePanel} onClose={() => setActivePanel(null)}>
           {activePanel === 'home' && <HomePanel />}
           {activePanel === 'projects' && <ProjectsPanel />}
           {activePanel === 'formation' && <FormationPanel />}
@@ -160,6 +173,8 @@ function App() {
           {activePanel === 'help' && <HelpPanel />}
         </Panel>
       )}
+
+      <TourNav active={activePanel} onSelect={goTo} />
 
       {showFireworks && <Fireworks key={fireworksKey} />}
     </div>

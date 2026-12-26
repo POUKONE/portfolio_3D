@@ -5,6 +5,14 @@ export function HelpPanel() {
       <h2>Comment Naviguer</h2>
       <p style={{ marginBottom: 18 }}>Quelques conseils de l'arbitre avant le coup d'envoi.</p>
       <div className="stat-row">
+        <span>Menu du bas</span>
+        <span>Va directement à une section ou suis la visite</span>
+      </div>
+      <div className="stat-row">
+        <span>Clavier</span>
+        <span>← → pour avancer, Échap pour fermer</span>
+      </div>
+      <div className="stat-row">
         <span>Joueurs</span>
         <span>Clique sur l'un d'eux pour ouvrir une section</span>
       </div>
