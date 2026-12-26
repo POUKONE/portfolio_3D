@@ -47,15 +47,6 @@
   border-radius: 4px;
 }
 
-.hud-icon-note {
-  font-size: 1.3rem;
-  line-height: 1;
-}
-
-.hud-icon-dim {
-  opacity: 0.35;
-}
-
 /* ---------- Labels pinned on the 3D models ---------- */
 .hotspot-label {
   position: relative;

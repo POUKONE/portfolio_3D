@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import './Splash.css'
 import { Diorama } from './splash/Diorama'
 import { Letters } from './Title'
@@ -25,12 +25,10 @@ function Word({ text, offset }: { text: string; offset: number }) {
   )
 }
 
-export function Splash({ onEnter }: { onEnter: (muted: boolean, panel: PanelKey) => void }) {
-  const [muted, setMuted] = useState(true)
-
+export function Splash({ onEnter }: { onEnter: (panel: PanelKey) => void }) {
   function enter(panel: PanelKey) {
     document.body.style.cursor = ''
-    onEnter(muted, panel)
+    onEnter(panel)
   }
 
   return (
@@ -58,10 +56,6 @@ export function Splash({ onEnter }: { onEnter: (muted: boolean, panel: PanelKey)
             <button className="kickoff-btn" onClick={() => enter(null)}>
               Coup d'envoi
             </button>
-            <label className="mute-row">
-              <input type="checkbox" checked={muted} onChange={(e) => setMuted(e.target.checked)} />
-              Couper le son
-            </label>
           </div>
         </div>
         <Diorama onPick={enter} />

@@ -14,7 +14,6 @@ import { ContactPanel } from './components/overlay/ContactPanel'
 import { HelpPanel } from './components/overlay/HelpPanel'
 import { Fireworks } from './components/overlay/Fireworks'
 import { TourNav, tourStep } from './components/overlay/TourNav'
-import { playKickoffFanfare } from './audio/fanfare'
 import { faviconUrl } from './favicon'
 
 export type PanelKey =
@@ -31,13 +30,10 @@ export type PanelKey =
 
 function App() {
   const [entered, setEntered] = useState(false)
-  const [muted, setMuted] = useState(true)
   const [isNight, setIsNight] = useState(false)
   const [activePanel, setActivePanel] = useState<PanelKey>(null)
   const [fireworksKey, setFireworksKey] = useState(0)
   const [showFireworks, setShowFireworks] = useState(false)
-  const whistleAudioRef = useRef<HTMLAudioElement | null>(null)
-  const localAnthemRef = useRef<HTMLAudioElement | null>(null)
   const fireworksTimeoutRef = useRef<number | null>(null)
 
   function celebrateGoal() {
@@ -47,60 +43,11 @@ function App() {
     fireworksTimeoutRef.current = window.setTimeout(() => setShowFireworks(false), 1500)
   }
 
-  if (whistleAudioRef.current === null) {
-    const audio = new Audio(`${import.meta.env.BASE_URL}audio/whistle.mp3`)
-    audio.volume = 0.7
-    whistleAudioRef.current = audio
-  }
-
-  // Only present on a developer's own machine (git-ignored, never part of the
-  // public deploy) — see public/audio and .gitignore. Falls back to the
-  // synthesised fanfare when this file isn't there, e.g. on the live site.
-  if (localAnthemRef.current === null) {
-    const audio = new Audio(`${import.meta.env.BASE_URL}audio/kickoff-anthem.local.mp3`)
-    audio.volume = 0.6
-    localAnthemRef.current = audio
-  }
-
-  function playWhistle() {
-    const audio = whistleAudioRef.current
-    if (!audio || muted) return
-    audio.currentTime = 0
-    audio.play().catch(() => {})
-  }
-
-  function playKickoffSound() {
-    // Decided synchronously (no awaiting a play()/catch() round trip) so a
-    // fallback to the synthesised fanfare still runs inside the same user
-    // gesture as the click — otherwise the AudioContext it creates starts
-    // suspended and produces silence with no error. The local file's
-    // load/error state is already settled well before kickoff is clicked,
-    // since the browser starts fetching it as soon as the Audio object is
-    // constructed, long before this handler runs.
-    const audio = localAnthemRef.current
-    if (audio === null || audio.error !== null || audio.networkState === audio.NETWORK_NO_SOURCE) {
-      playKickoffFanfare()
-      return
-    }
-
-    try {
-      audio.currentTime = 0
-    } catch {
-      // ignore — some browsers reject a seek before metadata is ready
-    }
-    audio.play().catch(() => {})
-  }
-
   useEffect(() => {
     return () => {
       if (fireworksTimeoutRef.current) window.clearTimeout(fireworksTimeoutRef.current)
     }
   }, [])
-
-  function goTo(panel: PanelKey) {
-    playWhistle()
-    setActivePanel(panel)
-  }
 
   useEffect(() => {
     if (!entered) return
@@ -116,11 +63,9 @@ function App() {
   if (!entered) {
     return (
       <Splash
-        onEnter={(startMuted, panel) => {
-          setMuted(startMuted)
+        onEnter={(panel) => {
           setActivePanel(panel)
           setEntered(true)
-          if (!startMuted) playKickoffSound()
         }}
       />
     )
@@ -133,7 +78,7 @@ function App() {
         <Scene
           isNight={isNight}
           activePanel={activePanel}
-          onOpenPanel={goTo}
+          onOpenPanel={setActivePanel}
           onGoal={celebrateGoal}
         />
       </div>
@@ -142,16 +87,9 @@ function App() {
         <button
           className="hud-btn"
           title="Infos"
-          onClick={() => goTo('home')}
+          onClick={() => setActivePanel('home')}
         >
           i
-        </button>
-        <button
-          className={`hud-btn${muted ? '' : ' active'}`}
-          title={muted ? 'Activer le son' : 'Couper le son'}
-          onClick={() => setMuted((m) => !m)}
-        >
-          <span className={`hud-icon-note${muted ? ' hud-icon-dim' : ''}`}>♪</span>
         </button>
         <button
           className={`hud-btn${isNight ? ' active' : ''}`}
@@ -176,7 +114,7 @@ function App() {
         </Panel>
       )}
 
-      <TourNav active={activePanel} onSelect={goTo} />
+      <TourNav active={activePanel} onSelect={setActivePanel} />
 
       {showFireworks && <Fireworks key={fireworksKey} />}
     </div>

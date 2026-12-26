@@ -23,7 +23,7 @@ export function HelpPanel() {
       </div>
       <div className="stat-row">
         <span>Icônes HUD</span>
-        <span>Infos, son, jour / nuit</span>
+        <span>Infos, jour / nuit</span>
       </div>
     </div>
   )

@@ -110,13 +110,6 @@
   box-shadow: 0 10px 22px rgba(11, 13, 18, 0.3);
 }
 
-.mute-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-}
-
 .diorama {
   align-self: stretch;
   min-height: 0;
