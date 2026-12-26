@@ -127,6 +127,7 @@ function App() {
 
   return (
     <div className="experience">
+      <div className="kickoff-wipe" />
       <div className="canvas-wrap">
         <Scene
           isNight={isNight}

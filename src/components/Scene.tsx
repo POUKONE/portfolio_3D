@@ -113,7 +113,7 @@ export function Scene({
 
   return (
     // starts high above the stadium, then CameraRig flies down to the overview
-    <Canvas shadows camera={{ position: [28, 38, 52], fov: portrait ? 67 : 50 }}>
+    <Canvas shadows camera={{ position: [28, 38, 52], fov: portrait ? 71 : 50 }}>
       <Suspense fallback={null}>
         <Lighting isNight={isNight} />
         <Pitch />

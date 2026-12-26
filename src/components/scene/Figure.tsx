@@ -96,6 +96,7 @@ export function Figure({
   const jersey = useCanvasTexture(512, 256, drawJersey)
 
   const groupRef = useRef<Group>(null)
+  const hopRef = useRef<Group>(null)
   const bodyRef = useRef<Group>(null)
   const headRef = useRef<Group>(null)
   const leftArm = useRef<Group>(null)
@@ -106,6 +107,8 @@ export function Figure({
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime + phase.current
+    // on the overview, players hop one after the other to invite a click
+    if (hopRef.current) hopRef.current.position.y = showLabel ? Math.pow(Math.max(0, Math.sin(t * 1.3)), 24) * 0.45 : 0
     if (bodyRef.current) bodyRef.current.position.y = Math.sin(t * 1.8) * 0.008
     if (headRef.current) headRef.current.rotation.y = Math.sin(t * 0.5) * 0.25
     if (leftArm.current) leftArm.current.rotation.z = -0.14 - Math.sin(t * 1.8) * 0.02
@@ -162,6 +165,7 @@ export function Figure({
         </mesh>
       )}
 
+      <group ref={hopRef}>
       <group scale={scale * (hovered ? 1.06 : 1)}>
         {[-0.095, 0.095].map((x) => (
           <group key={x} position={[x, 0, 0]}>
@@ -227,6 +231,7 @@ export function Figure({
           </group>
           {whistleColor && <Ball at={[0.02, 1.33, 0.14]} r={0.035} color={whistleColor} />}
         </group>
+      </group>
       </group>
     </group>
   )

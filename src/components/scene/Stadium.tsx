@@ -22,6 +22,7 @@ function StandBlock({
 }) {
   const bodies = useRef<THREE.InstancedMesh>(null)
   const heads = useRef<THREE.InstancedMesh>(null)
+  const flashes = useRef<THREE.InstancedMesh>(null)
   const seats = useMemo(() => {
     const cols = Math.floor(length / SPACING)
     return Array.from({ length: ROWS * cols }, (_, i) => {
@@ -55,7 +56,16 @@ function StandBlock({
   }, [seats])
 
   useFrame((state) => {
-    if (!STILL) place(state.clock.elapsedTime)
+    if (STILL) return
+    place(state.clock.elapsedTime)
+    // phone-camera flashes: each frame, a few may pop up at a random seat
+    const m = new THREE.Matrix4()
+    for (let i = 0; i < 5; i++) {
+      const seat = seats[Math.floor(Math.random() * seats.length)]
+      const size = Math.random() < 0.08 ? 1 : 0
+      flashes.current!.setMatrixAt(i, m.makeScale(size, size, size).setPosition(seat.x, seat.y + 0.5, seat.z + 0.25))
+    }
+    flashes.current!.instanceMatrix.needsUpdate = true
   })
 
   return (
@@ -73,6 +83,10 @@ function StandBlock({
       <instancedMesh ref={heads} args={[undefined, undefined, seats.length]} frustumCulled={false}>
         <sphereGeometry args={[0.14, 8, 8]} />
         <meshStandardMaterial color="#8d5a3b" roughness={0.8} />
+      </instancedMesh>
+      <instancedMesh ref={flashes} args={[undefined, undefined, 5]} frustumCulled={false}>
+        <sphereGeometry args={[0.16, 6, 6]} />
+        <meshBasicMaterial color="#ffffff" toneMapped={false} />
       </instancedMesh>
     </group>
   )

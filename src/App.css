@@ -9,91 +9,6 @@
   inset: 0;
 }
 
-/* ---------- Splash / Kickoff screen ---------- */
-.splash {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  background:
-    radial-gradient(ellipse at center, rgba(47, 158, 68, 0.25), transparent 60%),
-    linear-gradient(180deg, #06120a 0%, #0a1f10 100%);
-  text-align: center;
-}
-
-.splash h1 {
-  font-family: var(--display);
-  font-size: clamp(2.6rem, 7.5vw, 4.6rem);
-  letter-spacing: 3px;
-  margin: 0;
-  color: var(--paper);
-  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
-}
-
-/* Name rendered as a football's surface: white base, black patches, clipped
-   to the letter shapes so it reads as text first and ball texture second.
-   Selector is scoped via .splash to out-specificity the plain `.splash h1`
-   color rule above instead of relying on !important. */
-.splash .name-football {
-  position: relative;
-  z-index: 2;
-  font-variant-numeric: tabular-nums;
-  color: #fff;
-}
-
-.splash .subtitle {
-  color: #b7d9c2;
-  margin: 0 0 12px;
-  font-size: 1.05rem;
-  position: relative;
-  z-index: 2;
-}
-
-.splash-ball {
-  position: absolute;
-  top: 0;
-  left: 0;
-  font-size: 3.4rem;
-  line-height: 1;
-  pointer-events: none;
-  will-change: transform;
-  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45));
-  z-index: 1;
-}
-
-.kickoff-btn {
-  font-family: var(--display);
-  font-size: 1.4rem;
-  padding: 14px 36px;
-  border-radius: 999px;
-  border: 3px solid var(--paper);
-  background: linear-gradient(180deg, #3fb955, #1f7a34);
-  color: var(--paper);
-  box-shadow: 0 6px 0 #0f4a1e, 0 10px 20px rgba(0, 0, 0, 0.4);
-  transition: transform 0.15s ease;
-}
-
-.kickoff-btn:hover {
-  transform: translateY(-2px);
-}
-
-.kickoff-btn:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 #0f4a1e, 0 4px 10px rgba(0, 0, 0, 0.4);
-}
-
-.mute-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--paper);
-  font-size: 0.9rem;
-}
-
 /* ---------- HUD controls (top right) ---------- */
 .hud {
   position: absolute;
@@ -636,16 +551,15 @@ img.skill-chip-icon {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     animation-delay: 0s !important;
   }
 }
 
 /* ---------- Broadcast typography (Barlow) ---------- */
-.splash h1,
 .panel h2,
 .panel h3,
 .hotspot-label,
-.kickoff-btn,
 .teamsheet-number {
   font-family: var(--display);
   font-weight: 800;
@@ -691,4 +605,59 @@ img.skill-chip-icon {
     font-size: 0.7rem;
     padding: 2px 6px;
   }
+}
+
+/* ---------- Kick-off transition: the screen splits open on the stadium ---------- */
+.kickoff-wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.kickoff-wipe::before,
+.kickoff-wipe::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background: linear-gradient(180deg, #030a1a, #0b2148);
+  animation: door-left 0.9s 0.25s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.kickoff-wipe::before {
+  left: 0;
+  border-right: 4px solid #ffd166;
+}
+
+.kickoff-wipe::after {
+  right: 0;
+  border-left: 4px solid #ffd166;
+  animation-name: door-right;
+}
+
+@keyframes door-left {
+  to { transform: translateX(-102%); }
+}
+
+@keyframes door-right {
+  to { transform: translateX(102%); }
+}
+
+.project-card {
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  border-color: #ffd166;
+}
+
+.project-card:hover .project-photo-icon {
+  animation: icon-spin 0.8s ease;
+}
+
+@keyframes icon-spin {
+  to { transform: rotate(360deg); }
 }
