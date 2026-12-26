@@ -1,7 +1,7 @@
 import { Title } from '../Title'
 const LANGUAGES = [
   { name: 'Français', level: 'Langue maternelle' },
-  { name: 'Anglais', level: 'Pratiqué' },
+  { name: 'Anglais', level: 'Professionnel' },
   { name: 'Allemand', level: 'Pratiqué' },
 ]
 

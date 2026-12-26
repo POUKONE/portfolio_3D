@@ -22,6 +22,20 @@ const FORMATION = [
 
 const CERTIFICATIONS: { title: string; issuer: string; period: string; notes: string; verify?: string }[] = [
   {
+    title: 'Scrum Fundamentals Certified (SFC™)',
+    issuer: 'SCRUMstudy',
+    period: '10/2026',
+    notes: 'Certification sur les fondamentaux de la méthode Scrum.',
+    verify: 'https://www.scrumstudy.com/certification/verify?type=SFC&number=1199635',
+  },
+  {
+    title: 'Introduction to Cybersecurity',
+    issuer: 'Cisco Networking Academy',
+    period: '09/2026',
+    notes: 'Introduction aux fondamentaux de la cybersécurité.',
+    verify: 'https://www.credly.com/badges/64b96def-f2f4-421f-8da6-84286dfb794b/linked_in_profile',
+  },
+  {
     title: 'Data Science Job Simulation — BCG X',
     issuer: 'Forage',
     period: '09/2026',

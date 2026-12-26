@@ -15,6 +15,7 @@ import { HelpPanel } from './components/overlay/HelpPanel'
 import { Fireworks } from './components/overlay/Fireworks'
 import { TourNav, tourStep } from './components/overlay/TourNav'
 import { faviconUrl } from './favicon'
+import { CV_FILE, CV_URL } from './cv'
 
 export type PanelKey =
   | 'home'
@@ -84,6 +85,9 @@ function App() {
       </div>
 
       <div className="hud">
+        <a className="hud-btn hud-cv" href={CV_URL} download={CV_FILE} title="Télécharger mon CV">
+          CV ↓
+        </a>
         <button
           className="hud-btn"
           title="Infos"

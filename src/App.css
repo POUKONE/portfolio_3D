@@ -36,6 +36,16 @@
   box-shadow: 0 4px 14px rgba(11, 13, 18, 0.25);
 }
 
+.hud-cv {
+  width: auto;
+  padding: 0 14px;
+  background: var(--blue);
+  color: var(--cream);
+  font-size: 0.95rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 .hud-btn.active {
   background: var(--gold);
 }
@@ -609,4 +619,10 @@ img.skill-chip-icon {
     animation-iteration-count: 1 !important;
     animation-delay: 0s !important;
   }
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

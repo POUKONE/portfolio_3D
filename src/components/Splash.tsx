@@ -2,10 +2,11 @@ import type { CSSProperties } from 'react'
 import './Splash.css'
 import { Diorama } from './splash/Diorama'
 import { Letters } from './Title'
+import { CV_FILE, CV_URL } from '../cv'
 import type { PanelKey } from '../App'
 
 const COLUMNS: { panel: PanelKey; title: string; text: string }[] = [
-  { panel: 'projects', title: 'Projets', text: '8 réalisations → machine learning et full-stack' },
+  { panel: 'projects', title: 'Projets', text: '12 réalisations → machine learning et full-stack' },
   { panel: 'experience', title: 'Expérience', text: '4 stages → data et développement' },
   { panel: 'competences', title: 'Compétences', text: 'Python, SQL → IA et cybersécurité' },
 ]
@@ -56,6 +57,9 @@ export function Splash({ onEnter }: { onEnter: (panel: PanelKey) => void }) {
             <button className="kickoff-btn" onClick={() => enter(null)}>
               Coup d'envoi
             </button>
+            <a className="cv-btn" href={CV_URL} download={CV_FILE}>
+              Télécharger mon CV ↓
+            </a>
           </div>
         </div>
         <Diorama onPick={enter} />

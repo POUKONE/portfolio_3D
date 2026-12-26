@@ -28,3 +28,4 @@ public/audio/*.local.mp3
 *.njsproj
 *.sln
 *.sw?
+cv/cv.html

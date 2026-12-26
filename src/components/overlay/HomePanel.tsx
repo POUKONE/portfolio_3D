@@ -1,4 +1,5 @@
 import { Title } from '../Title'
+import { CV_FILE, CV_URL } from '../../cv'
 export function HomePanel() {
   return (
     <div>
@@ -27,6 +28,10 @@ export function HomePanel() {
         <span>Club</span>
         <span>IbraPkn FC</span>
       </div>
+
+      <a className="project-link" href={CV_URL} download={CV_FILE}>
+        Télécharger mon CV ↓
+      </a>
 
       <p style={{ marginTop: 18 }}>
         Clique sur un <strong>joueur</strong> du terrain pour ouvrir une section, ou tire dans

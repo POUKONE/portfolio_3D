@@ -110,6 +110,22 @@
   box-shadow: 0 10px 22px rgba(11, 13, 18, 0.3);
 }
 
+.cv-btn {
+  border: 2px solid var(--cream);
+  border-radius: 8px;
+  padding: 12px 20px;
+  color: var(--cream);
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.cv-btn:hover {
+  background: var(--cream);
+  color: var(--ink);
+}
+
 .diorama {
   align-self: stretch;
   min-height: 0;
